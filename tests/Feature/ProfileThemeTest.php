@@ -116,6 +116,25 @@ class ProfileThemeTest extends TestCase
         $this->get('/n/'.$card->public_id)
             ->assertOk()
             ->assertSee('<div class="cover"><img src="'.asset('storage/profile-covers/abc.jpg').'"', false)
-            ->assertSee('class="g hero has-cover"', false);
+            ->assertSee('class="g hero has-cover"', false)
+            ->assertSee('.has-cover .cover{height:auto;aspect-ratio:4/1}', false);
+    }
+
+    public function test_cover_photos_take_the_linkedin_background_shape(): void
+    {
+        // Classic: the band takes 4:1 only when there is a cover photo.
+        $card = $this->profileCard(['display_name' => 'Uriel Papa']);
+        $card->profile->forceFill(['cover_path' => 'profile-covers/abc.jpg'])->save();
+
+        $this->get('/n/'.$card->public_id)
+            ->assertOk()
+            ->assertSee('<div class="cover has-photo">', false)
+            ->assertSee('.cover.has-photo{height:auto;aspect-ratio:4/1}', false);
+
+        // The cropper frames 4:1 and saves LinkedIn's own banner size.
+        $cropper = file_get_contents(resource_path('views/partials/cover-cropper.blade.php'));
+        $this->assertStringContainsString('var OUT_W = 1584, OUT_H = 396;', $cropper);
+        $this->assertStringContainsString('width="680" height="170"', $cropper);
+        $this->assertStringContainsString('aspect-ratio:4/1', $cropper);
     }
 }

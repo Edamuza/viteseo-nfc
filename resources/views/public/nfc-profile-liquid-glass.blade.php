@@ -53,8 +53,12 @@ h1,h2,h3,p{margin:0}
 .sky b{position:absolute;inset:0;background-position:center;background-size:cover;filter:blur(42px) brightness(.7) saturate(1.2);opacity:.5;transform:scale(1.2)}
 .cover{margin:-26px -22px 0;height:150px;border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;position:relative}
 .cover img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+/* 4:1 (1584x396, the common profile-banner size), so such a banner shows whole. */
+.has-cover .cover{height:auto;aspect-ratio:4/1}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 55%,rgba(0,0,0,.18))}
 .has-cover .av{margin-top:-62px;position:relative}
+/* On a phone the 4:1 band is short: overlap it less so the banner still shows. */
+@media (max-width:599px){.has-cover .av{margin-top:-40px}}
 .sky i:nth-child(4){width:30vmax;height:30vmax;right:4vw;bottom:10vh;background:radial-gradient(circle,rgba(255,255,255,.3),transparent 66%)}
 
 .wrap{max-width:560px;margin:0 auto;display:grid;gap:16px}

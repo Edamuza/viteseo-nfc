@@ -103,6 +103,9 @@ details.menu>summary::-webkit-details-marker{display:none}
    happened when it was framed; object-fit:cover here only absorbs the small
    width differences between a phone and the 680px desktop column. */
 .cover-photo{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+/* With a cover photo the band takes the photo's own 4:1 shape (1584x396,
+   the common profile-banner size), so such a banner shows whole. */
+.cover.has-photo{height:auto;aspect-ratio:4/1}
 .idblock{padding:0 28px 26px}
 .avatar-row{margin-top:-54px;margin-bottom:16px}
 .avatar-slot{position:relative;width:110px;height:110px}
@@ -353,7 +356,7 @@ footer a:hover{text-decoration:underline}
   </div>
 
   <section class="card">
-    <div class="cover">
+    <div class="cover {{ $profile->cover_path ? 'has-photo' : '' }}">
       @if ($profile->cover_path)
         <img class="cover-photo" src="{{ asset('storage/'.$profile->cover_path) }}" alt="" aria-hidden="true">
       @elseif ($profile->avatar_path)

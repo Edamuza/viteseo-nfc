@@ -1,10 +1,11 @@
 {{-- Frame the part of the cover photo that gets kept.
 
      Attaches to any <input type="file" data-cover-crop>. Picking a file opens a
-     WIDE window (the cover band's own 680x150 shape) over the image: drag to
+     WIDE 4:1 window (the shape of a LinkedIn background, 1584x396) over the image: drag to
      pan it — left, right, up or down — and use the slider to zoom, so the
      owner centres the part of the photo they want. Use photo writes a
-     1360x300 JPEG back into the same input through a DataTransfer, so the
+     1584x396 JPEG - LinkedIn's own banner size, so a LinkedIn background fits
+     whole - back into the same input through a DataTransfer, so the
      form submits the crop and nothing else changes.
 
      The wide frame is what "crop it or centre it" means for a cover: the
@@ -15,8 +16,9 @@
 <dialog id="cover-cropper" class="cover-crop-modal" aria-label="Frame your cover photo">
   <div class="cover-crop-box">
     <p class="cover-crop-title">Move and zoom to frame your cover</p>
+    <p class="cover-crop-hint">Same shape as a LinkedIn background (1584 &times; 396)</p>
     <div class="cover-crop-stage" id="cover-crop-stage">
-      <canvas id="cover-crop-canvas" width="680" height="150"></canvas>
+      <canvas id="cover-crop-canvas" width="680" height="170"></canvas>
     </div>
     <label class="cover-crop-zoom">
       <span>Zoom</span>
@@ -33,10 +35,11 @@
 .cover-crop-modal{border:0;background:transparent;padding:0;max-width:94vw}
 .cover-crop-modal::backdrop{background:rgba(16,24,40,.6)}
 .cover-crop-box{background:var(--surface);border-radius:var(--radius);padding:18px;box-shadow:0 20px 50px rgba(16,24,40,.3)}
+.cover-crop-hint{margin:-10px 0 14px;font-size:.78rem;color:var(--muted);text-align:center}
 .cover-crop-title{margin:0 0 14px;font-size:.875rem;font-weight:500;color:var(--text-soft);text-align:center}
 /* The stage is the cover band's own ratio, so what it frames is exactly what
    the page will show. */
-.cover-crop-stage{position:relative;width:100%;max-width:600px;aspect-ratio:680/150;margin:0 auto;
+.cover-crop-stage{position:relative;width:100%;max-width:600px;aspect-ratio:4/1;margin:0 auto;
  background:#141414;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
 .cover-crop-stage:active{cursor:grabbing}
 #cover-crop-canvas{width:100%;height:100%;display:block}
@@ -72,8 +75,8 @@
   var range = document.getElementById('cover-crop-range');
 
   var W = canvas.width;    // 680
-  var H = canvas.height;   // 150
-  var OUT_W = 1360, OUT_H = 300;   // 2x for retina
+  var H = canvas.height;   // 170
+  var OUT_W = 1584, OUT_H = 396;   // LinkedIn's banner size, 4:1
 
   var image = null, target = null, zoom = 1, minZoom = 1, x = 0, y = 0;
 

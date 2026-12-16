@@ -238,7 +238,7 @@ code{background:#f9fafb;border:1px solid var(--line);padding:2px 7px;border-radi
   filter:blur(7px) saturate(1.15);opacity:.9}
 /* A real cover photo is its own subject, so the preview shows it clean instead
    of blurred, exactly as the live page will. */
-.pv-cover-photo{filter:none;opacity:1}
+.pv-cover-photo{filter:none;opacity:1;height:auto;aspect-ratio:4/1}
 
 /* ---------- Details screen: form beside its live preview ---------- */
 .setup{display:grid;gap:14px}
