@@ -228,6 +228,15 @@ class LinkPlatform
 
         // safeHref guarantees a parseable http(s) URL with a non-empty host.
         $parts = (array) parse_url($trimmed);
+
+        // A host that is not plain ASCII is shown verbatim, scheme and all,
+        // never shortened to a host-leading line: "х.com" with a Cyrillic х
+        // would read as x.com. Older PHP reached the same result by accident
+        // (parse_url mangled the bytes and the UTF-8 check below fell back);
+        // PHP 8.4 keeps the host intact, so the rule is stated here.
+        if (preg_match('/[^\x21-\x7E]/', (string) ($parts['host'] ?? '')) === 1) {
+            return $trimmed;
+        }
         $short = preg_replace('#^www\.#i', '', strtolower((string) ($parts['host'] ?? ''))) ?? '';
 
         if (isset($parts['port'])) {
