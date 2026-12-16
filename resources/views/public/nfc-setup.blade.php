@@ -41,8 +41,8 @@
           @endphp
           @foreach ($old as $i => $row)
             <div class="linkrow">
-              <input class="t" name="links[{{ $i }}][title]" type="text" placeholder="Button name" maxlength="120" value="{{ $row['title'] ?? '' }}" required>
-              <input name="links[{{ $i }}][url]" type="url" inputmode="url" placeholder="https://…" value="{{ $row['url'] ?? '' }}" required>
+              <input class="t" name="links[{{ $i }}][title]" type="text" placeholder="Button name" aria-label="Button name" maxlength="120" value="{{ $row['title'] ?? '' }}" required>
+              <input name="links[{{ $i }}][url]" type="url" inputmode="url" placeholder="https://…" aria-label="Button link" value="{{ $row['url'] ?? '' }}" required>
               <select class="ico" name="links[{{ $i }}][icon]" aria-label="Logo">
                 <option value="">Pick automatically</option>
                 @foreach (\App\Services\LinkPlatform::iconChoices() as $key => $label)
@@ -76,9 +76,9 @@
     row.className = 'linkrow';
     var t = document.createElement('input');
     t.className = 't'; t.type = 'text'; t.placeholder = 'Button name';
-    t.maxLength = 120; t.required = true; t.name = 'links[' + i + '][title]';
+    t.maxLength = 120; t.required = true; t.setAttribute('aria-label', 'Button name'); t.name = 'links[' + i + '][title]';
     var u = document.createElement('input');
-    u.type = 'url'; u.placeholder = 'https://…'; u.required = true;
+    u.type = 'url'; u.placeholder = 'https://…'; u.required = true; u.setAttribute('aria-label', 'Button link');
     u.name = 'links[' + i + '][url]';
     // Clone the first row's logo select so the choices stay in one place.
     var s = wrap.querySelector('select.ico').cloneNode(true);

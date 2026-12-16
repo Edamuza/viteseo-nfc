@@ -298,12 +298,182 @@ code{background:#f9fafb;border:1px solid var(--line);padding:2px 7px;border-radi
      the end of the URL. */
   .linkrow .remove-link{order:3}
 }
+
+/* =====================================================================
+   Premium layer (Dec 2026). Sits on top of everything above so every owner
+   screen picks it up at once without its markup contract changing.
+
+   What it follows, and why:
+   - WCAG 2.2 AA: 4.5:1 text, visible focus, 44px targets (2.5.8), errors
+     named in text and tied to their field, motion only when wanted.
+   - Platform conventions people already trust (iOS / Material / Stripe-style
+     onboarding): one primary action, 48-52px controls, 16px inputs so iOS
+     never zooms, a pressed state, a busy state, and nothing that can be
+     submitted twice.
+   - The same palette: teal stays a fill, never text. "Premium" here is
+     restraint, spacing and finish, not new colours.
+   ===================================================================== */
+:root{
+  --radius:20px; --radius-ctl:12px;
+  --shadow-card:0 1px 2px rgba(16,24,40,.04),0 8px 24px -6px rgba(16,24,40,.08),0 24px 48px -18px rgba(16,24,40,.10);
+  --shadow-press:0 1px 2px rgba(16,24,40,.08);
+  --ring:0 0 0 4px rgba(79,219,215,.28);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+body{background:
+  radial-gradient(1200px 480px at 50% -220px,#e6f8f7 0%,rgba(230,248,247,0) 70%),
+  var(--bg);
+  text-rendering:optimizeLegibility}
+.card{padding:30px 24px 26px;box-shadow:var(--shadow-card);border-color:#eceef1}
+h1{font-size:1.5rem;line-height:1.22;letter-spacing:-.022em;margin-bottom:6px}
+.sub{font-size:.95rem;line-height:1.5}
+
+/* Brand bar: who is asking for a PIN, before anything else. */
+.brandbar{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 18px;
+  color:var(--text);font-weight:700;font-size:.95rem;letter-spacing:-.01em;text-decoration:none}
+.brandbar:hover{text-decoration:none}
+.brandbar svg{width:26px;height:26px;border-radius:8px;flex:0 0 auto}
+.brandbar small{font-weight:600;color:var(--muted);font-size:.8rem;letter-spacing:.02em;
+  padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.foot{display:flex;align-items:center;justify-content:center;gap:6px;color:#6b7280;font-size:.78rem}
+.foot svg{width:13px;height:13px}
+
+/* Fields */
+label{font-weight:600;font-size:.875rem;color:var(--text-soft);margin:18px 0 7px}
+.hint{display:block;margin:7px 0 0;color:var(--muted);font-size:.82rem;line-height:1.45}
+.field-err{display:flex;gap:6px;align-items:flex-start;margin:7px 0 0;color:var(--danger-ink);font-size:.84rem;font-weight:550;line-height:1.4}
+.field-err[hidden]{display:none}
+input[type=text],input[type=url],input[type=tel],input[type=email],
+input[type=search],input[type=number],input[type=password],select{
+  min-height:50px;padding:13px 14px;font-size:1rem;border-radius:var(--radius-ctl);
+  border-color:#d5d9e0;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),background .15s var(--ease)}
+input[type=text]:hover,input[type=url]:hover,input[type=tel]:hover,input[type=email]:hover,select:hover{border-color:#b9bfc9}
+input:focus,select:focus{border-color:var(--accent-ink);box-shadow:var(--ring)}
+input::placeholder{color:#8a919c}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--danger-ink);box-shadow:0 0 0 4px rgba(192,38,38,.12)}
+/* A chevron of our own, so the control looks the same on every phone. */
+select{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer;
+  background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%236b7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center}
+.linkrow select{font-size:1rem}
+
+/* PIN: one field, read like a code. */
+.pin{font-size:1.4rem;letter-spacing:.5em;text-indent:.5em;font-weight:600;min-height:58px;
+  font-variant-numeric:tabular-nums;background:#fbfcfd}
+.pin::placeholder{letter-spacing:.06em;text-indent:0;font-size:1rem;font-weight:500;
+  font-family:"Exo 2",-apple-system,BlinkMacSystemFont,sans-serif}
+.pin-group{margin-top:6px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fbfcfd}
+.pin-group > label:first-child{margin-top:0}
+.pin-group .pin{background:var(--surface)}
+.pin-group-title{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-weight:700;font-size:.92rem}
+.pin-group-title svg{width:17px;height:17px;color:var(--accent-ink)}
+.pin-group .hint{margin-top:2px}
+
+/* Buttons */
+button.primary,a.primary{min-height:52px;border-radius:14px;font-size:1rem;font-weight:650;letter-spacing:.005em;
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 16px -8px rgba(14,125,121,.55);
+  transition:background .15s var(--ease),transform .1s var(--ease),box-shadow .15s var(--ease)}
+button.primary:hover,a.primary:hover{text-decoration:none}
+button.primary:active,a.primary:active{transform:scale(.985);box-shadow:var(--shadow-press)}
+button.primary:focus-visible,a.primary:focus-visible{outline:none;box-shadow:var(--ring)}
+button.primary[disabled]{opacity:.65;cursor:progress}
+/* Busy: the label stays (so the button keeps its size) and a spinner joins it. */
+.is-busy{position:relative;pointer-events:none}
+.is-busy::after{content:"";width:18px;height:18px;margin-left:10px;border-radius:50%;
+  border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-2{min-height:52px;border-radius:14px;border-color:#d5d9e0;font-size:.92rem;transition:background .15s var(--ease),border-color .15s var(--ease)}
+.btn-2:active{transform:scale(.985)}
+.head .btn-2{width:44px;height:44px;top:-4px}
+.actions{gap:10px;margin-top:26px}
+.ghost{min-height:46px;border-radius:12px;font-size:.92rem;font-weight:600;border-style:dashed;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px}
+
+/* Messages: named, readable (danger-ink is 5:1 on its tint), and announced. */
+.err{color:var(--danger-ink);border-radius:12px;padding:12px 14px 12px 42px;position:relative;font-size:.9rem;line-height:1.45}
+.err::before{content:"";position:absolute;left:14px;top:13px;width:18px;height:18px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c02626' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") no-repeat center/contain}
+.err ul{padding-left:0;list-style:none}
+.err li + li{margin-top:4px}
+.err:focus{outline:none}
+
+/* Steps: a segmented bar that fills as you go, a check on what is done. */
+.steps{gap:8px;margin:0 0 24px;font-size:.75rem;text-transform:none;letter-spacing:0;font-weight:600}
+.steps .bar{height:5px;background:#e8eaee;overflow:hidden;position:relative}
+.steps .bar::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--accent);
+  transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.steps .done .bar,.steps .now .bar{background:#e8eaee}
+.steps .done .bar::after,.steps .now .bar::after{transform:scaleX(1)}
+.steps .done{color:var(--text-soft)}
+.steps .done > span:last-child::before{content:"";display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e7d79' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center/contain}
+.steps .now{color:var(--accent-ink)}
+
+/* Card-type choices: an icon tile, a title, one line, and a clear way in. */
+.choice{border-radius:16px;border-color:#e1e4e9;margin-top:12px;
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease),transform .15s var(--ease)}
+.choice:hover{box-shadow:0 8px 20px -12px rgba(16,24,40,.25);border-color:var(--accent)}
+.choice:has(.choice-go:active){transform:scale(.992)}
+.choice-go{padding:16px;gap:14px;min-height:76px}
+.choice-go:hover{background:transparent}
+.choice-ico{flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1px rgba(14,125,121,.12)}
+.choice-ico svg{width:23px;height:23px}
+.choice .ct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.02rem}
+.choice .cd{font-size:.88rem;line-height:1.45}
+.choice .arrow{transition:transform .15s var(--ease)}
+.choice:hover .arrow{transform:translateX(3px);color:var(--accent-ink)}
+.badge{display:inline-flex;align-items:center;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--on-accent);background:var(--accent);border-radius:999px;padding:3px 8px;line-height:1.2}
+.eye{width:72px;font-size:.75rem;gap:4px;border-left-color:#eceef1;min-height:44px}
+
+/* Card ID: a chip you can copy, because support asks for it. */
+.cardid{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px 0 0;font-size:.82rem}
+.cardid code{font-size:.85rem;letter-spacing:.06em;padding:4px 9px;border-radius:7px;background:#f5f6f8;border-color:#e6e8ec;color:var(--text)}
+.copy-id{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 10px;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface);color:var(--text-soft);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+.copy-id:hover{border-color:var(--accent);color:var(--accent-ink)}
+.copy-id svg{width:13px;height:13px}
+
+/* Preview controls: real targets. */
+.pv-close,.pv-hide{min-height:36px;padding:7px 13px;border-radius:10px;font-weight:600}
+.pv-phone{border-radius:34px;box-shadow:0 22px 44px -18px rgba(16,24,40,.35),0 2px 6px rgba(16,24,40,.08)}
+.setup .pv-side{border-color:#eceef1;box-shadow:var(--shadow-card)}
+
+/* Success */
+.ok{width:68px;height:68px;margin:2px auto 16px;border-radius:50%;display:grid;place-items:center;
+  background:var(--ok-soft);color:var(--ok-ink);font-size:0;box-shadow:0 0 0 8px rgba(228,248,236,.55)}
+.ok svg{width:34px;height:34px}
+.ok svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .15s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.status{border-radius:12px}
+
+/* Sections inside long forms: chunked, so twenty fields read as five questions. */
+.form-section{margin-top:26px;padding-top:22px;border-top:1px solid #eef0f3}
+.form-section:first-child{margin-top:4px;padding-top:0;border-top:0}
+.form-section > h2{font-size:1rem;font-weight:700;margin:0;letter-spacing:-.01em}
+.form-section > .section-sub{color:var(--muted);font-size:.86rem;margin:3px 0 0;line-height:1.45}
+
+@media (min-width:1000px){
+  .card{padding:36px 34px 30px}
+  h1{font-size:1.6rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .ok svg path{stroke-dashoffset:0}
+}
 </style>
 </head>
 <body>
 <div class="wrap @yield('wrapclass')">
+  {{-- Who is asking. A stranger's card asking for a PIN reads very
+       differently with the platform's name above it. --}}
+  <a class="brandbar" href="{{ url('/') }}" aria-label="ViteSEO NFC Cards home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#4fdbd7"/><path d="M12 13l8 15 8-15" fill="none" stroke="#0a2e34" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>ViteSEO</span><small>NFC Cards</small>
+  </a>
   @yield('body')
-  <p class="foot">Secured by ViteSEO</p>
+  <p class="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Secured by ViteSEO</p>
 </div>
+@include('partials.setup-behaviour')
 </body>
 </html>

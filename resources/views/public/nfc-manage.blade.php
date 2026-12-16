@@ -25,9 +25,7 @@
     </div>
     <form method="POST" action="{{ route('nfc.manage.unlock', $card->public_id) }}">
       @csrf
-      <label for="activation_pin">{{ $card->pinIsPersonalized() ? 'Your card PIN' : 'Activation PIN' }}</label>
-      <input class="pin" id="activation_pin" name="activation_pin" type="tel" inputmode="numeric"
-             maxlength="6" autocomplete="one-time-code" placeholder="6-digit PIN" required autofocus>
+      @include('public.partials.activation-pin')
       @include('public.partials.new-pin')
       <button class="primary" type="submit">Continue</button>
     </form>
@@ -44,6 +42,7 @@
            href="{{ $mode === \App\Enums\NfcMode::Profile
                 ? route('nfc.profile.edit', $card->public_id)
                 : route('nfc.setup', [$card->public_id, $mode->value]) }}">
+          @include('public.partials.choice-icon')
           <span>
             <span class="ct">{{ $mode->label() }}</span>
             <span class="cd">{{ $mode->description() }}</span>
@@ -66,6 +65,7 @@
       <h2>Insights</h2>
       <div class="choice">
         <a class="choice-go" href="{{ route('nfc.insights', $card->public_id) }}">
+          <span class="choice-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
           <span>
             <span class="ct">See your card's traffic</span>
             <span class="cd">Views, taps vs scans, devices, and which links people open.</span>

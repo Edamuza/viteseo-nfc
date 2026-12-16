@@ -13,9 +13,7 @@
          first time its owner sets up the NFC side. Calling it the "activation
          PIN" after that point sends them hunting for the printed number that
          no longer works. --}}
-    <label for="activation_pin">{{ $card->pinIsPersonalized() ? 'Your card PIN' : 'Activation PIN' }}</label>
-    <input class="pin" id="activation_pin" name="activation_pin" type="tel" inputmode="numeric"
-           maxlength="6" autocomplete="one-time-code" placeholder="6-digit PIN" required>
+    @include('public.partials.activation-pin', ['autofocus' => false])
 
     <label for="destination">Where should the QR code go?</label>
     <input id="destination" name="destination" type="url" inputmode="url"

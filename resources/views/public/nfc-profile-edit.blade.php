@@ -35,6 +35,33 @@
   .remove-link:focus-visible{outline:2px solid var(--danger);outline-offset:2px}
   .status{background:var(--ok-soft);border:1px solid var(--ok-line);color:var(--ok-ink);padding:11px 13px;border-radius:9px;margin-bottom:18px}
   @media(max-width:560px){.editor-grid{grid-template-columns:1fr}.wide-field{grid-column:auto}}
+  .links{margin-top:26px;padding-top:8px;border-top-color:#eef0f3}
+  .links-head h2{font-size:1rem;font-weight:700}
+  /* Page style tiles: a picture of each look, the real radio underneath. */
+  .themes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .theme-tile{position:relative;display:flex;flex-direction:column;gap:2px;margin:0;padding:10px 10px 12px;
+    border:1.5px solid #e1e4e9;border-radius:16px;background:var(--surface);cursor:pointer;
+    transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+  .theme-tile:hover{border-color:#b9bfc9}
+  .theme-tile:has(input:checked){border-color:var(--accent-ink);box-shadow:var(--ring)}
+  .theme-tile:has(input:focus-visible){box-shadow:var(--ring);border-color:var(--accent-ink)}
+  .theme-tile input{position:absolute;top:16px;right:16px;width:20px;height:20px;margin:0;accent-color:var(--accent-ink);z-index:1}
+  .theme-swatch{position:relative;height:92px;border-radius:11px;margin-bottom:8px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .theme-swatch i{width:26px;height:26px;border-radius:50%}
+  .theme-swatch b{height:7px;border-radius:4px;width:56%}
+  .theme-swatch b + b{width:38%;opacity:.7}
+  .theme-swatch--classic{background:#f1f2f5}
+  .theme-swatch--classic::before{content:"";position:absolute;inset:14px 18px;background:#fff;border-radius:9px;box-shadow:0 2px 6px rgba(16,24,40,.08)}
+  .theme-swatch--classic i{position:relative;background:#cfd4db}
+  .theme-swatch--classic b{position:relative;background:#d9dde3}
+  .theme-swatch--liquid-glass{background:radial-gradient(circle at 20% 15%,#6f5a96,transparent 55%),radial-gradient(circle at 85% 90%,#3a8f8c,transparent 55%),#322348}
+  .theme-swatch--liquid-glass::before{content:"";position:absolute;inset:14px 18px;border-radius:9px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .theme-swatch--liquid-glass i{position:relative;background:rgba(255,255,255,.75)}
+  .theme-swatch--liquid-glass b{position:relative;background:rgba(255,255,255,.6)}
+  .theme-name{font-weight:700;font-size:.95rem;padding:0 2px}
+  .theme-desc{color:var(--muted);font-size:.8rem;line-height:1.4;padding:0 2px}
+  @media(max-width:380px){.themes{grid-template-columns:1fr}}
 </style>
 
 {{-- Profile is set up in the same three steps as the other card types; this
@@ -71,9 +98,7 @@
       @if (! $unlocked)
         <form method="POST" action="{{ route('nfc.profile.edit.unlock', $card->public_id) }}">
           @csrf
-          <label for="activation_pin">{{ $card->pinIsPersonalized() ? 'Your card PIN' : 'Activation PIN' }}</label>
-          <input class="pin" id="activation_pin" name="activation_pin" type="tel" inputmode="numeric"
-                 maxlength="6" autocomplete="one-time-code" placeholder="6-digit PIN" required autofocus>
+          @include('public.partials.activation-pin')
           @include('public.partials.new-pin')
           <div class="actions">
             @include('public.partials.back-to-types')
@@ -93,20 +118,27 @@
         <form method="POST" action="{{ route('nfc.profile.edit.update', $card->public_id) }}" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
-          <div class="editor-grid">
-            {{-- Page style. A theme changes only the look; every field below
-                 feeds whichever style is picked. See App\Enums\ProfileTheme. --}}
-            <div class="wide-field">
-              <label for="theme">Page style</label>
-              <select id="theme" name="theme">
-                @foreach (\App\Enums\ProfileTheme::ordered() as $themeOption)
-                  <option value="{{ $themeOption->value }}"
-                    @selected(old('theme', $profile?->theme()->value ?? \App\Enums\ProfileTheme::DEFAULT->value) === $themeOption->value)>
-                    {{ $themeOption->label() }} — {{ $themeOption->description() }}
-                  </option>
-                @endforeach
-              </select>
+          <section class="form-section">
+            <h2>Page style</h2>
+            <p class="section-sub">Changes only the look. Everything you fill in below appears in either style.</p>
+            {{-- Real radio buttons under the tiles: keyboard, screen readers
+                 and no-JS all work as with the old dropdown, same field. --}}
+            @php $currentTheme = old('theme', $profile?->theme()->value ?? \App\Enums\ProfileTheme::DEFAULT->value); @endphp
+            <div class="themes" role="radiogroup" aria-label="Page style">
+              @foreach (\App\Enums\ProfileTheme::ordered() as $themeOption)
+                <label class="theme-tile">
+                  <input type="radio" name="theme" value="{{ $themeOption->value }}" @checked($currentTheme === $themeOption->value)>
+                  <span class="theme-swatch theme-swatch--{{ $themeOption->value }}" aria-hidden="true"><i></i><b></b><b></b></span>
+                  <span class="theme-name">{{ $themeOption->label() }}</span>
+                  <span class="theme-desc">{{ $themeOption->description() }}</span>
+                </label>
+              @endforeach
             </div>
+          </section>
+          <section class="form-section">
+            <h2>About you</h2>
+            <p class="section-sub">Your name is the only thing people must see.</p>
+            <div class="editor-grid">
             <div>
               <label for="display_name">Your name</label>
               <input id="display_name" name="display_name" type="text" maxlength="120"
@@ -132,6 +164,12 @@
               <input id="tagline" name="tagline" type="text" maxlength="200"
                      placeholder="e.g. Always happy to connect" value="{{ old('tagline', $profile?->tagline) }}">
             </div>
+            </div>
+          </section>
+          <section class="form-section">
+            <h2>How to reach you</h2>
+            <p class="section-sub">Shown as Call and Email buttons under your name.</p>
+            <div class="editor-grid">
             <div>
               <label for="phone">Contact number <span class="opt">(optional)</span></label>
               <input id="phone" name="phone" type="tel" maxlength="40"
@@ -142,8 +180,12 @@
               <input id="email" name="email" type="email" maxlength="190"
                      placeholder="john@example.com" value="{{ old('email', $profile?->email) }}">
             </div>
-            {{-- The page's one coloured button, beside Share. Both halves or
-                 neither: the server refuses one without the other. --}}
+            </div>
+          </section>
+          <section class="form-section">
+            <h2>Main button</h2>
+            <p class="section-sub">Optional. One coloured button beside Share, such as Book a call. Fill in both or neither.</p>
+            <div class="editor-grid">
             <div>
               <label for="cta_label">Button beside Share <span class="opt">(optional)</span></label>
               <input id="cta_label" name="cta_label" type="text" maxlength="40"
@@ -154,8 +196,14 @@
               <input id="cta_url" name="cta_url" type="url" inputmode="url" maxlength="500"
                      placeholder="https://…" value="{{ old('cta_url', $profile?->cta_url) }}">
             </div>
+            </div>
+          </section>
+          <section class="form-section">
+            <h2>Photos</h2>
+            <p class="section-sub">JPG, PNG or WebP, up to 5 MB. You can crop and centre each one after picking it.</p>
+            <div class="editor-grid">
             <div class="wide-field">
-              <label for="avatar">Your photo <span class="opt">(JPG, PNG or WebP, up to 5 MB)</span></label>
+              <label for="avatar">Your photo <span class="opt">(round, beside your name)</span></label>
               <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" data-crop>
               @if ($profile?->avatar_path)
                 <img class="avatar-preview" src="{{ asset('storage/'.$profile->avatar_path) }}" alt="Your current photo">
@@ -163,28 +211,29 @@
               @endif
             </div>
             <div class="wide-field">
-              <label for="cover">Cover photo <span class="opt">(JPG, PNG or WebP, up to 5 MB)</span></label>
+              <label for="cover">Cover photo <span class="opt">(wide, across the top)</span></label>
               <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" data-cover-crop>
               @if ($profile?->cover_path)
                 <img class="cover-preview" src="{{ asset('storage/'.$profile->cover_path) }}" alt="Your current cover">
                 <label class="check"><input name="remove_cover" type="checkbox" value="1"> Remove this cover</label>
               @endif
             </div>
-          </div>
+            </div>
+          </section>
 
           <section class="links">
             <div class="links-head">
               <h2>Your links</h2>
-              <button class="ghost" id="add-link" type="button" style="width:auto;margin:0">Add link</button>
+              <button class="ghost" id="add-link" type="button" style="width:auto;margin:0;padding:8px 14px">+ Add link</button>
             </div>
             <p class="sub">Up to 12 links.</p>
             <div id="link-rows">
               @foreach ($linkRows as $index => $link)
                 <div class="linkrow">
                   <input class="t" name="links[{{ $index }}][title]" type="text" maxlength="120"
-                         value="{{ $link['title'] ?? '' }}" placeholder="Link name">
+                         value="{{ $link['title'] ?? '' }}" placeholder="Link name" aria-label="Link name">
                   <input name="links[{{ $index }}][url]" type="url" maxlength="500"
-                         value="{{ $link['url'] ?? '' }}" placeholder="https://example.com">
+                         value="{{ $link['url'] ?? '' }}" placeholder="https://example.com" aria-label="Link address">
                   <button class="remove-link" type="button" aria-label="Remove link">&times;</button>
                   <select name="links[{{ $index }}][icon]" aria-label="Logo">
                     <option value="">Pick automatically</option>
@@ -204,8 +253,8 @@
         </form>
         <template id="link-template">
           <div class="linkrow">
-            <input class="t" name="links[__INDEX__][title]" type="text" maxlength="120" placeholder="Link name">
-            <input name="links[__INDEX__][url]" type="url" maxlength="500" placeholder="https://example.com">
+            <input class="t" name="links[__INDEX__][title]" type="text" maxlength="120" placeholder="Link name" aria-label="Link name">
+            <input name="links[__INDEX__][url]" type="url" maxlength="500" placeholder="https://example.com" aria-label="Link address">
             <button class="remove-link" type="button" aria-label="Remove link">&times;</button>
             <select name="links[__INDEX__][icon]" aria-label="Logo">
               <option value="">Pick automatically</option>
