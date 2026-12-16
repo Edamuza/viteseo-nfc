@@ -48,13 +48,15 @@ status() {
 }
 
 healthy() {
+  # $1: the health path; the rollback check always uses the real one, so a
+  # rollback drill reports the site's true state afterwards.
   local path
-  for path in "$HEALTH_PATH" /; do
+  for path in "${1:-$HEALTH_PATH}" /; do
     local ok=0
     for _ in 1 2 3 4 5; do
       # Straight to this machine's nginx, past Cloudflare; -k because the
       # origin certificate is meant for Cloudflare, not for curl.
-      if curl -fsS -k -o /dev/null --max-time 10 \
+      if curl -fs -k -o /dev/null --max-time 10 \
           --resolve "$SITE:443:127.0.0.1" "https://$SITE$path"; then
         ok=1; break
       fi
@@ -149,7 +151,7 @@ main() {
     if [ "$migrations_changed" = 1 ]; then
       log "migrations may have run; the database was NOT rolled back. Backup: $STATE/backups"
     fi
-    if healthy; then log "rollback healthy on $current"; else log "SITE UNHEALTHY AFTER ROLLBACK - needs attention"; fi
+    if healthy /up; then log "rollback healthy on $current"; else log "SITE UNHEALTHY AFTER ROLLBACK - needs attention"; fi
     exit 1
   }
   trap rollback ERR
