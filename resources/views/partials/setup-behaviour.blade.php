@@ -8,6 +8,16 @@
   // "123 456" from a message should not cost the owner an attempt.
   document.querySelectorAll('input.pin').forEach(function (el) {
     el.setAttribute('pattern', '[0-9]{6}');
+    // maxlength would cut "123 456" to "123 45" before the space is dropped,
+    // so a paste is cleaned first and then trimmed to six digits.
+    el.addEventListener('paste', function (e) {
+      var text = (e.clipboardData || window.clipboardData);
+      text = text ? text.getData('text') : '';
+      if (!text) return;
+      e.preventDefault();
+      el.value = text.replace(/\D+/g, '').slice(0, 6);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
     el.addEventListener('input', function () {
       var digits = el.value.replace(/\D+/g, '').slice(0, 6);
       if (digits !== el.value) el.value = digits;
@@ -61,6 +71,45 @@
   window.addEventListener('pageshow', function () {
     document.querySelectorAll('form[data-busy]').forEach(function (f) { delete f.dataset.busy; });
     document.querySelectorAll('.is-busy').forEach(function (b) { b.classList.remove('is-busy'); b.removeAttribute('aria-busy'); });
+  });
+
+  // Photo pickers: wrap each file field in a tile that shows the current
+  // picture and, once one is picked (or cropped), the new one. The input
+  // itself is untouched - same id, name and listeners - and still covers the
+  // whole tile, so keyboard, screen readers and the cropper work as before.
+  var icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.8"/><path d="m21 16-5-5-9 8"/></svg>';
+  document.querySelectorAll('input[type=file]').forEach(function (input) {
+    if (input.closest('.picker')) return;
+    var wide = input.id === 'cover';
+    var current = input.parentNode.querySelector(wide ? '.cover-preview' : '.avatar-preview');
+    var tile = document.createElement('div');
+    tile.className = 'picker' + (wide ? ' picker--wide' : '');
+    tile.innerHTML = '<span class="picker-thumb">' + icon + '</span><span class="picker-text"><span class="picker-title"></span><span class="picker-sub"></span></span><span class="picker-btn" aria-hidden="true"></span>';
+    var thumb = tile.querySelector('.picker-thumb');
+    var title = tile.querySelector('.picker-title');
+    var sub = tile.querySelector('.picker-sub');
+    var btn = tile.querySelector('.picker-btn');
+    function show(url) {
+      thumb.style.backgroundImage = url ? 'url("' + url.replace(/"/g, '%22') + '")' : '';
+      thumb.classList.toggle('has-img', !!url);
+    }
+    var has = current && current.getAttribute('src');
+    if (has) { show(has); current.hidden = true; }
+    title.textContent = has ? (wide ? 'Change cover photo' : 'Change photo') : (wide ? 'Add a cover photo' : 'Add your photo');
+    sub.textContent = has ? 'Tap to replace' : 'JPG, PNG or WebP';
+    btn.textContent = has ? 'Change' : 'Choose';
+    input.parentNode.insertBefore(tile, input);
+    tile.appendChild(input);
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      title.textContent = wide ? 'New cover ready' : 'New photo ready';
+      sub.textContent = 'Saved when you tap Save';
+      btn.textContent = 'Change';
+      var reader = new FileReader();
+      reader.onload = function () { show(String(reader.result)); };
+      reader.readAsDataURL(file);
+    });
   });
 
   // Server errors are announced, not only shown.

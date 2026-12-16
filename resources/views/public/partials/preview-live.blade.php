@@ -9,8 +9,8 @@
 @endphp
 <aside class="pv-side" id="pv" data-kind="{{ $pvKind }}" data-avatar="{{ $pvAvatar }}" data-avatar-fallback="{{ $pvAvatarFallback }}" data-cover="{{ $pvCover }}">
   <div class="pv-bar">
-    <span class="pv-lbl">Preview &mdash; what people see</span>
-    <button class="pv-hide" type="button" id="pv-toggle">Hide</button>
+    <span class="pv-lbl"><span class="pv-dot" aria-hidden="true"></span>Preview<span class="pv-lbl-long"> &mdash; what people see</span></span>
+    <button class="pv-hide" type="button" id="pv-toggle" aria-controls="pv" aria-expanded="true">Hide</button>
   </div>
   <div class="pv-phone">
     <div class="pv-bezel"></div>
@@ -275,12 +275,24 @@
   // event of its own; the timeout lets that handler finish first.
   document.addEventListener('click', function () { window.setTimeout(render, 0); });
 
+  // On a phone the preview starts folded into a slim bar and opens as a
+  // full-screen sheet: half a screen of phone mock-up above every field left
+  // too little room to type. On a wider screen it sits open beside the form.
   var toggle = document.getElementById('pv-toggle');
-  toggle.addEventListener('click', function () {
-    var collapsed = side.dataset.collapsed === '1';
-    side.dataset.collapsed = collapsed ? '0' : '1';
-    toggle.textContent = collapsed ? 'Hide' : 'Show';
-  });
+  var phone = window.matchMedia('(max-width: 899px)');
+  function setOpen(open) {
+    side.dataset.collapsed = open ? '0' : '1';
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.textContent = open ? (phone.matches ? 'Close' : 'Hide') : 'Show';
+    document.documentElement.classList.toggle('pv-open', open && phone.matches);
+    if (open) render();
+  }
+  toggle.addEventListener('click', function () { setOpen(side.dataset.collapsed === '1'); });
+  side.addEventListener('click', function (e) { if (phone.matches && e.target === side) setOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.documentElement.classList.contains('pv-open')) setOpen(false); });
+  function fit() { setOpen(! phone.matches); }
+  if (phone.addEventListener) phone.addEventListener('change', fit);
+  fit();
 
   /**
    * Everything that needs the form to exist.

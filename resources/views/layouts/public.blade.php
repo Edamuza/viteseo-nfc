@@ -453,6 +453,91 @@ button.primary[disabled]{opacity:.65;cursor:progress}
 .form-section > h2{font-size:1rem;font-weight:700;margin:0;letter-spacing:-.01em}
 .form-section > .section-sub{color:var(--muted);font-size:.86rem;margin:3px 0 0;line-height:1.45}
 
+
+/* ---------- Phones: the editing experience ----------
+   Measured at 360, 375 and 390px wide. The rules: the field you are typing in
+   gets the width, the thing you came to do (Save) is always one thumb away,
+   and nothing big sits on top of the form while you type. */
+.pv-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:7px;vertical-align:1px;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+@media (max-width:899px){
+  /* One column that may shrink below its content: nothing inside may widen the page. */
+  .setup{grid-template-columns:minmax(0,1fr)}
+  .setup-main{min-width:0}
+  /* Folded: a slim frosted bar that stays at the top. */
+  .pv-side{position:sticky;top:0;z-index:20;margin:0 -16px 12px;padding:8px 16px;
+    background:rgba(250,250,254,.86);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);
+    box-shadow:0 1px 0 rgba(16,24,40,.06)}
+  .pv-side .pv-bar{margin:0;min-height:44px}
+  .pv-lbl{font-size:.9rem;font-weight:650;color:var(--text)}
+  .pv-lbl-long{display:none}
+  .pv-hide{min-height:40px;padding:8px 16px;border-radius:999px;background:var(--text);color:#fff;border-color:var(--text);font-size:.85rem}
+  .pv-hide:hover{background:#1f2937;border-color:#1f2937}
+  .pv-side[data-collapsed="1"] .pv-phone{display:none}
+  /* Open: a full-screen sheet over the form, like an app's preview. */
+  .pv-side[data-collapsed="0"]{position:fixed;inset:0;margin:0;z-index:60;display:flex;flex-direction:column;
+    padding:calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+    background:rgba(16,24,40,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:pvIn .22s var(--ease)}
+  .pv-side[data-collapsed="0"] .pv-bar{background:var(--surface);border-radius:16px;padding:6px 6px 6px 14px;margin-bottom:14px}
+  .pv-side[data-collapsed="0"] .pv-lbl-long{display:inline}
+  .pv-side[data-collapsed="0"] .pv-phone{flex:1;display:flex;flex-direction:column;width:min(330px,100%);max-height:720px;margin:0 auto;border-width:9px;border-radius:40px}
+  .pv-side[data-collapsed="0"] .pv-screen{flex:1;height:auto;padding:16px 14px;font-size:13px}
+  html.pv-open,html.pv-open body{overflow:hidden}
+  @keyframes pvIn{from{opacity:0}to{opacity:1}}
+}
+@media (max-width:599px){
+  body{padding:14px 12px calc(28px + env(safe-area-inset-bottom))}
+  .pv-side{margin:0 -12px 12px;padding:8px 12px}
+  .brandbar{margin-bottom:12px}
+  .card{padding:22px 16px 18px;border-radius:18px}
+  .wrap.wide .card{padding-top:20px}
+  h1{font-size:1.38rem}
+  .sub{font-size:.92rem}
+  /* Progress: one line each, whatever the phone. */
+  .steps{gap:6px;margin-bottom:20px;font-size:.7rem}
+  .steps li{min-width:0}
+  .steps li > span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .steps .done > span:last-child::before{width:10px;height:10px;margin-right:3px}
+  /* Save stays under the thumb on long forms. */
+  .setup .actions{position:sticky;bottom:0;z-index:15;margin:22px -16px -18px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.9);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);
+    border-top:1px solid #eef0f3;border-radius:0 0 18px 18px}
+  .setup .actions + .cardid,.setup form + .cardid{margin-top:26px}
+  /* Choices: tighter, with the Preview column slim. */
+  .choice-go{padding:14px 12px;gap:12px}
+  .choice-ico{width:42px;height:42px;border-radius:12px}
+  .choice .ct{font-size:.98rem;gap:6px}
+  .badge{font-size:.6rem;padding:2px 7px}
+  .eye{width:62px;font-size:.7rem}
+  /* A link: name and remove on one line, address under it, logo last. */
+  .linkrow{padding:10px;gap:8px;border-radius:14px;background:#fbfcfd}
+  .linkrow .t{order:1;flex:1 1 0;min-width:0}
+  .linkrow .remove-link{order:2;width:50px;min-height:50px;align-self:auto;border-radius:12px}
+  .linkrow input[type=url]{order:3;flex:1 1 100%}
+  .linkrow select{order:4;flex:1 1 100%;min-height:46px;padding-top:10px;padding-bottom:10px;color:var(--text-soft)}
+  .linkrow:not(:has(.remove-link)) .t{flex-basis:100%}
+  label{margin-top:16px}
+  .form-section{margin-top:22px;padding-top:20px}
+}
+
+/* ---------- Photo pickers ----------
+   A tile with the current picture, what to do, and the format, in place of
+   the browser's bare "Choose File / No file chosen". The real file input
+   covers the tile, so a tap anywhere opens the picker and the cropper, the
+   preview and the form all keep the same field. */
+.picker{position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px;border:1.5px dashed #cfd4dc;border-radius:14px;
+  background:#fbfcfd;transition:border-color .15s var(--ease),background .15s var(--ease)}
+.picker:hover,.picker:focus-within{border-color:var(--accent-ink);background:var(--accent-soft)}
+.picker:focus-within{box-shadow:var(--ring)}
+.picker input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0}
+.picker-thumb{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:#eef0f3 center/cover no-repeat;display:grid;place-items:center;color:#9aa1ac;box-shadow:inset 0 0 0 1px rgba(16,24,40,.06)}
+.picker--wide .picker-thumb{width:84px;height:48px;border-radius:10px}
+.picker-thumb svg{width:22px;height:22px}
+.picker-thumb.has-img svg{display:none}
+.picker-text{flex:1;min-width:0}
+.picker-title{display:block;font-weight:650;font-size:.95rem;color:var(--text)}
+.picker-sub{display:block;font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picker-btn{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line-strong);font-size:.82rem;font-weight:650;color:var(--text)}
+@media (max-width:599px){.picker{gap:12px;padding:10px 12px}.picker-thumb{width:48px;height:48px}.picker--wide .picker-thumb{width:64px;height:40px}.picker-btn{padding:7px 11px;font-size:.78rem}}
 @media (min-width:1000px){
   .card{padding:36px 34px 30px}
   h1{font-size:1.6rem}

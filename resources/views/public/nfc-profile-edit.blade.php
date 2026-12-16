@@ -3,7 +3,8 @@
 @section('wrapclass', $unlocked ? 'wide' : '')
 @section('body')
 <style>
-  .editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .editor-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+  .editor-grid > *{min-width:0}
   .wide-field{grid-column:1/-1}
   input[type=file]{
     width:100%;padding:10px;border:1px dashed var(--line-strong);border-radius:9px;
@@ -34,7 +35,7 @@
   .remove-link:hover{background:var(--danger-soft);border-color:var(--danger)}
   .remove-link:focus-visible{outline:2px solid var(--danger);outline-offset:2px}
   .status{background:var(--ok-soft);border:1px solid var(--ok-line);color:var(--ok-ink);padding:11px 13px;border-radius:9px;margin-bottom:18px}
-  @media(max-width:560px){.editor-grid{grid-template-columns:1fr}.wide-field{grid-column:auto}}
+  @media(max-width:560px){.editor-grid{grid-template-columns:minmax(0,1fr)}.wide-field{grid-column:auto}}
   .links{margin-top:26px;padding-top:8px;border-top-color:#eef0f3}
   .links-head h2{font-size:1rem;font-weight:700}
   /* Page style tiles: a picture of each look, the real radio underneath. */
@@ -200,7 +201,7 @@
           </section>
           <section class="form-section">
             <h2>Photos</h2>
-            <p class="section-sub">JPG, PNG or WebP, up to 5 MB. You can crop and centre each one after picking it.</p>
+            <p class="section-sub">Up to 5 MB each. You can crop and centre a photo right after picking it.</p>
             <div class="editor-grid">
             <div class="wide-field">
               <label for="avatar">Your photo <span class="opt">(round, beside your name)</span></label>
