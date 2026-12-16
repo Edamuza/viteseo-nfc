@@ -48,6 +48,13 @@ php artisan test
 ./vendor/bin/pint
 ```
 
+## Deploying
+
+Push to `main`. CI runs the tests, and when they pass the server deploys the
+commit by itself within about a minute, with a health check and automatic
+rollback. Pull requests are tested but never deployed. Details, logs and how
+to pause it: [deploy/README.md](deploy/README.md).
+
 ## Project structure
 
 ```
