@@ -412,6 +412,8 @@ class CardController extends Controller
 
     public function downloadSvg(Card $card): Response
     {
+        abort_if($card->isOwnerAdded(), 404);
+
         return response($this->qr->svgForCard($card), 200, [
             'Content-Type'        => 'image/svg+xml',
             'Content-Disposition' => 'attachment; filename="'.$card->assetBasename().'.svg"',
@@ -421,6 +423,8 @@ class CardController extends Controller
 
     public function downloadPng(Card $card): Response
     {
+        abort_if($card->isOwnerAdded(), 404);
+
         return response($this->qr->pngForCard($card), 200, [
             'Content-Type'        => 'image/png',
             'Content-Disposition' => 'attachment; filename="'.$card->assetBasename().'.png"',
@@ -430,6 +434,8 @@ class CardController extends Controller
 
     public function downloadStickerTemplate(Card $card): Response
     {
+        abort_if($card->isOwnerAdded(), 404);
+
         $basename = $this->stickers->downloadBasename($card);
 
         return response($this->stickers->zipFor($card), 200, [

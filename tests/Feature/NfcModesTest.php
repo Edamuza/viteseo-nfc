@@ -159,7 +159,7 @@ class NfcModesTest extends TestCase
     {
         $card = $this->card();
 
-        $this->get('/n/'.$card->public_id.'/setup/phone')->assertOk()->assertSee('Activation PIN');
+        $this->get('/n/'.$card->public_id.'/setup/phone')->assertOk()->assertSee('Card PIN');
 
         $this->post('/n/'.$card->public_id.'/setup/phone', [
             'activation_pin'   => '000000',
@@ -191,7 +191,7 @@ class NfcModesTest extends TestCase
     {
         $card = $this->card();
 
-        $this->get('/n/'.$card->public_id.'/setup/contact')->assertOk()->assertSee('Activation PIN');
+        $this->get('/n/'.$card->public_id.'/setup/contact')->assertOk()->assertSee('Card PIN');
 
         $this->post('/n/'.$card->public_id.'/setup/contact', [
             'activation_pin' => '000000',

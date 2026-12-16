@@ -282,7 +282,7 @@ class NfcSetupFlowTest extends TestCase
         // Locked: step 2, the PIN and nothing else.
         $this->get('/n/'.$card->public_id.'/edit')
             ->assertOk()
-            ->assertSee('2. Unlock card')
+            ->assertSee('2. Your PIN')
             ->assertDontSee('id="pv-screen"', false);
 
         $this->post('/n/'.$card->public_id.'/edit/unlock', [
@@ -291,7 +291,7 @@ class NfcSetupFlowTest extends TestCase
 
         $this->get('/n/'.$card->public_id.'/edit')
             ->assertOk()
-            ->assertSee('3. Add details')
+            ->assertSee('3. Your details')
             ->assertSee('data-kind="profile"', false)
             ->assertSee('id="pv-screen"', false);
     }
@@ -398,13 +398,13 @@ class NfcSetupFlowTest extends TestCase
     {
         $card = $this->card();
 
-        $this->get('/n/'.$card->public_id)->assertOk()->assertSee('1. Pick a type');
-        $this->get('/n/'.$card->public_id.'/setup/links')->assertOk()->assertSee('2. Unlock card');
+        $this->get('/n/'.$card->public_id)->assertOk()->assertSee('1. Choose');
+        $this->get('/n/'.$card->public_id.'/setup/links')->assertOk()->assertSee('2. Your PIN');
 
         $this->post('/n/'.$card->public_id.'/setup/links/unlock', [
             'activation_pin' => '000000', 'new_pin' => '222222', 'new_pin_confirmation' => '222222',
         ]);
 
-        $this->get('/n/'.$card->public_id.'/setup/links')->assertOk()->assertSee('3. Add details');
+        $this->get('/n/'.$card->public_id.'/setup/links')->assertOk()->assertSee('3. Your details');
     }
 }

@@ -89,7 +89,7 @@ class DashboardController extends Controller
 
         $cards = $query->paginate(25)->withQueryString();
 
-        $numbers = Card::query()->pluck('card_number')
+        $numbers = Card::query()->where('source', 'issued')->pluck('card_number')
             ->map(function (string $number) {
                 return preg_match('/^CARD-0*(\d+)$/i', $number, $matches) === 1 ? (int) $matches[1] : null;
             })

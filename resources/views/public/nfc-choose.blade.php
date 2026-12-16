@@ -1,11 +1,17 @@
 @extends('layouts.public')
 @section('title','Set up this card')
+@section('topbar_back')
+  <a class="topbar-back" href="{{ url('/') }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>
+    <span>Home</span>
+  </a>
+@endsection
 @section('body')
 <div class="card">
   @include('public.partials.steps', ['step' => 1])
 
   <h1>What should your card do?</h1>
-  <p class="sub" style="margin-bottom:6px">Pick what opens when someone taps your card. Not sure? Tap <strong>Preview</strong>. You can change it any time.</p>
+  <p class="sub" style="margin-bottom:8px">Choose what opens when someone taps your card. Tap <strong>Preview</strong> to see an example first — you can switch any time.</p>
 
   @foreach (\App\Enums\NfcMode::selfSetup() as $mode)
     <div class="choice">
@@ -27,6 +33,10 @@
       </button>
     </div>
   @endforeach
+
+  @unless ($unlocked ?? false)
+  <p class="callout">Next, you’ll enter your card’s 6-digit PIN so only you can edit it.</p>
+  @endunless
 
   @include('public.partials.card-id')
 </div>

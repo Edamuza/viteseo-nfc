@@ -191,7 +191,7 @@ class NfcProfileEditTest extends TestCase
             $this->from('/n/'.$card->public_id.'/edit')
                 ->post('/n/'.$card->public_id.'/edit/unlock', ['activation_pin' => '111111', 'new_pin' => '222222', 'new_pin_confirmation' => '222222'])
                 ->assertRedirect('/n/'.$card->public_id.'/edit')
-                ->assertSessionHasErrors(['activation_pin' => 'That activation PIN is not correct.']);
+                ->assertSessionHasErrors(['activation_pin' => 'That card PIN is not correct.']);
         }
 
         $limited = $this->from('/n/'.$card->public_id.'/edit')

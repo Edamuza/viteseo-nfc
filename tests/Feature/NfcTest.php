@@ -39,7 +39,7 @@ class NfcTest extends TestCase
 
         $this->get('/n/'.$card->public_id.'/setup/links')
             ->assertOk()
-            ->assertSee('Activation PIN');
+            ->assertSee('Card PIN');
     }
 
     public function test_wrong_pin_is_rejected(): void
@@ -113,7 +113,7 @@ class NfcTest extends TestCase
             ->assertSee('Open daily')
             ->assertSee('Instagram')
             ->assertSee('Website')
-            ->assertDontSee('Activation PIN');
+            ->assertDontSee('Card PIN');
     }
 
     public function test_landing_buttons_carry_the_chosen_icon_and_none_hides_it(): void
@@ -236,7 +236,7 @@ class NfcTest extends TestCase
         $card->nfcLinks()->create(['title' => 'A', 'url' => 'https://example.com/a', 'sort_order' => 0, 'is_active' => true]);
         $card->nfcLinks()->create(['title' => 'B', 'url' => 'https://example.com/b', 'sort_order' => 1, 'is_active' => true]);
 
-        $this->get('/n/'.$card->public_id)->assertOk()->assertDontSee('Activation PIN');
+        $this->get('/n/'.$card->public_id)->assertOk()->assertDontSee('Card PIN');
 
         $this->post('/n/'.$card->public_id, [
             'activation_pin' => $this->pin($card),
@@ -255,7 +255,7 @@ class NfcTest extends TestCase
         $card->forceFill(['nfc_configured_at' => null])->save();
 
         $this->get('/n/'.$card->public_id)->assertOk()->assertSee('What should your card do?');
-        $this->get('/n/'.$card->public_id.'/setup/links')->assertOk()->assertSee('Activation PIN');
+        $this->get('/n/'.$card->public_id.'/setup/links')->assertOk()->assertSee('Card PIN');
     }
 
     public function test_unsafe_schemes_rejected_in_nfc_links(): void

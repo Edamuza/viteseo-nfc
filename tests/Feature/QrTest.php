@@ -34,7 +34,7 @@ class QrTest extends TestCase
         $this->get('/q/'.$card->public_id)
             ->assertOk()
             ->assertSee('Set up your QR code')
-            ->assertSee('Activation PIN');
+            ->assertSee('Card PIN');
     }
 
     /**
@@ -52,7 +52,7 @@ class QrTest extends TestCase
         $this->get('/q/'.$card->fresh()->public_id)
             ->assertOk()
             ->assertSee('Your card PIN')
-            ->assertDontSee('Activation PIN');
+            ->assertDontSee('Card PIN');
     }
 
     public function test_the_qr_setup_page_shows_the_card_id_for_support(): void
@@ -138,7 +138,7 @@ class QrTest extends TestCase
         $card = $this->card();
         $card->forceFill(['qr_destination' => 'https://example.com/go', 'qr_configured_at' => now()])->save();
 
-        $this->get('/q/'.$card->public_id)->assertDontSee('Activation PIN');
+        $this->get('/q/'.$card->public_id)->assertDontSee('Card PIN');
 
         // A second setup attempt must not overwrite the destination.
         $this->post('/q/'.$card->public_id, [
@@ -155,7 +155,7 @@ class QrTest extends TestCase
         $card->forceFill(['qr_destination' => 'https://example.com/go', 'qr_configured_at' => now()])->save();
         $card->forceFill(['qr_destination' => null, 'qr_configured_at' => null])->save();
 
-        $this->get('/q/'.$card->public_id)->assertOk()->assertSee('Activation PIN');
+        $this->get('/q/'.$card->public_id)->assertOk()->assertSee('Card PIN');
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider("unsafeSchemes")]

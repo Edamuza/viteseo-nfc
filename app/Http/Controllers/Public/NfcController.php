@@ -270,7 +270,10 @@ class NfcController extends Controller
 
     private function chooseSetup(Card $card): Response
     {
-        return $this->noStore(response()->view('public.nfc-choose', ['card' => $card]));
+        return $this->noStore(response()->view('public.nfc-choose', [
+            'card' => $card,
+            'unlocked' => $this->gate->isUnlocked(request(), $card),
+        ]));
     }
 
     /**
@@ -334,7 +337,7 @@ class NfcController extends Controller
         $data = $request->validate(
             ['activation_pin' => ['required', 'string', 'digits:6']] + $this->newPinRulesFor($card),
             $this->cards->newPinMessages(),
-            ['activation_pin' => 'activation PIN', 'new_pin' => 'new PIN']
+            ['activation_pin' => 'card PIN', 'new_pin' => 'new PIN']
         );
 
         if ($response = $this->rejectWrongPin($request, $card, $data['activation_pin'])) {
@@ -370,7 +373,7 @@ class NfcController extends Controller
         $data = $request->validate([
             'nfc_phone_number' => ['required', 'string', new SafePhoneNumber()],
         ] + $this->pinRuleFor($request, $card) + $this->newPinRulesFor($card), $this->pinMessages() + $this->cards->newPinMessages(), [
-            'activation_pin' => 'activation PIN',
+            'activation_pin' => 'card PIN',
             'nfc_phone_number' => 'phone number',
             'new_pin' => 'new PIN',
         ]);
@@ -418,7 +421,7 @@ class NfcController extends Controller
         ] + $this->pinRuleFor($request, $card) + $this->newPinRulesFor($card), [
             'first_name.required_without' => 'Add at least a name or a company.',
             'company.required_without'    => 'Add at least a name or a company.',
-        ] + $this->pinMessages() + $this->cards->newPinMessages(), ['activation_pin' => 'activation PIN', 'new_pin' => 'new PIN']);
+        ] + $this->pinMessages() + $this->cards->newPinMessages(), ['activation_pin' => 'card PIN', 'new_pin' => 'new PIN']);
 
         if ($response = $this->rejectUnverified($request, $card, $data)) {
             return $response;
@@ -562,7 +565,7 @@ class NfcController extends Controller
         RateLimiter::hit($this->throttleKey($request, $card), 900);
 
         return back()
-            ->withErrors(['activation_pin' => 'That activation PIN is not correct.'])
+            ->withErrors(['activation_pin' => 'That card PIN is not correct.'])
             ->withInput($request->except('activation_pin'));
     }
 
@@ -647,7 +650,7 @@ class NfcController extends Controller
             'links.required'       => 'Please add at least one link.',
             'links.*.title.required' => 'Every link needs a label.',
             'links.*.url.required'   => 'Every link needs a URL.',
-        ] + $this->pinMessages() + $this->cards->newPinMessages(), ['activation_pin' => 'activation PIN', 'new_pin' => 'new PIN']);
+        ] + $this->pinMessages() + $this->cards->newPinMessages(), ['activation_pin' => 'card PIN', 'new_pin' => 'new PIN']);
 
         if ($response = $this->rejectUnverified($request, $card, $data)) {
             return $response;

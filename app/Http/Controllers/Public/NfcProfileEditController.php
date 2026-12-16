@@ -78,7 +78,7 @@ class NfcProfileEditController extends Controller
         }
 
         $data = $request->validate($rules, $this->cards->newPinMessages(), [
-            'activation_pin' => 'activation PIN',
+            'activation_pin' => 'card PIN',
             'new_pin' => 'new PIN',
         ]);
 
@@ -86,7 +86,7 @@ class NfcProfileEditController extends Controller
             RateLimiter::hit($key, self::DECAY_SECONDS);
 
             return $this->noStore(back()
-                ->withErrors(['activation_pin' => 'That activation PIN is not correct.'])
+                ->withErrors(['activation_pin' => 'That card PIN is not correct.'])
                 ->withInput($request->except(['activation_pin', 'new_pin', 'new_pin_confirmation'])));
         }
 

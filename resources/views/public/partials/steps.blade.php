@@ -1,8 +1,5 @@
-{{-- Where the owner is in setup. $step is 1, 2 or 3.
-
-     Named for what the owner does, not for what the system does: "Unlock
-     card", never "Authenticate". --}}
-@php $stepLabels = [1 => 'Pick a type', 2 => 'Unlock card', 3 => 'Add details']; @endphp
+{{-- Where the owner is in setup. $step is 1, 2 or 3. --}}
+@php $stepLabels = [1 => 'Choose', 2 => 'Your PIN', 3 => 'Your details']; @endphp
 <ol class="steps" aria-label="Setup progress">
   @foreach ($stepLabels as $n => $stepLabel)
     <li class="{{ $n < $step ? 'done' : ($n === $step ? 'now' : '') }}"

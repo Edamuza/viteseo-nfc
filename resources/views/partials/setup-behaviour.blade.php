@@ -1,15 +1,41 @@
 {{-- Small behaviours every owner screen shares. Progressive enhancement
      only: each form posts and validates on the server exactly as before with
-     JavaScript off; this just catches the common mistakes sooner and stops a
-     double tap from submitting twice. --}}
+     JavaScript off; this just catches common mistakes sooner, announces status
+     changes to screen readers, and stops a double tap from submitting twice. --}}
 <script>
 (function () {
+  var live = document.getElementById('vs-live');
+  function announce(text) {
+    if (!live) return;
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = text; }, 30);
+  }
+
+  function showFieldError(el, text) {
+    var box = el.parentNode.querySelector('.field-err[data-for="' + el.id + '"]');
+    if (!box) {
+      box = document.createElement('p');
+      box.className = 'field-err';
+      box.id = el.id + '-err';
+      box.setAttribute('data-for', el.id);
+      box.setAttribute('role', 'alert');
+      el.insertAdjacentElement('afterend', box);
+      var described = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      if (described.indexOf(box.id) === -1) {
+        described.push(box.id);
+        el.setAttribute('aria-describedby', described.join(' '));
+      }
+    }
+    box.textContent = text;
+    box.hidden = !text;
+    el.setAttribute('aria-invalid', text ? 'true' : 'false');
+    el.setCustomValidity(text);
+  }
+
   // PIN fields hold six digits and nothing else. Typing a space or pasting
   // "123 456" from a message should not cost the owner an attempt.
   document.querySelectorAll('input.pin').forEach(function (el) {
     el.setAttribute('pattern', '[0-9]{6}');
-    // maxlength would cut "123 456" to "123 45" before the space is dropped,
-    // so a paste is cleaned first and then trimmed to six digits.
     el.addEventListener('paste', function (e) {
       var text = (e.clipboardData || window.clipboardData);
       text = text ? text.getData('text') : '';
@@ -21,36 +47,28 @@
     el.addEventListener('input', function () {
       var digits = el.value.replace(/\D+/g, '').slice(0, 6);
       if (digits !== el.value) el.value = digits;
-      check();
+      if (el.value.length === 0 || el.value.length === 6) {
+        showFieldError(el, '');
+      }
+      checkPinMatch();
+    });
+    el.addEventListener('blur', function () {
+      if (el.value.length > 0 && el.value.length < 6) {
+        showFieldError(el, 'Enter all 6 numbers for your PIN.');
+      }
     });
   });
 
-  // The two new-PIN fields: a mismatch is said beside the field, before the
-  // round trip, in the same words the server would use.
+  // The two new-PIN fields: a mismatch is explained beside the field before
+  // submitting, in plain words that tell you how to fix it.
   var pin = document.getElementById('new_pin');
   var again = document.getElementById('new_pin_confirmation');
-  function message(el, text) {
-    var box = el.parentNode.querySelector('.field-err[data-for="' + el.id + '"]');
-    if (!box) {
-      box = document.createElement('p');
-      box.className = 'field-err';
-      box.id = el.id + '-err';
-      box.setAttribute('data-for', el.id);
-      box.setAttribute('aria-live', 'polite');
-      el.insertAdjacentElement('afterend', box);
-      el.setAttribute('aria-describedby', ((el.getAttribute('aria-describedby') || '') + ' ' + box.id).trim());
-    }
-    box.textContent = text;
-    box.hidden = !text;
-    el.setAttribute('aria-invalid', text ? 'true' : 'false');
-    el.setCustomValidity(text);
-  }
-  function check() {
+  function checkPinMatch() {
     if (!pin || !again) return;
     // The universal PIN is refused by the server and never named here: no
     // public page may carry it (see SecurityTest).
     var mismatch = again.value.length === 6 && pin.value.length === 6 && again.value !== pin.value;
-    message(again, mismatch ? 'The two PINs don’t match.' : '');
+    showFieldError(again, mismatch ? 'Those two PINs don’t match. Enter the same 6 numbers in both boxes.' : '');
   }
 
   // One tap, one submit. The button keeps its label and gains a spinner, so
@@ -66,6 +84,7 @@
       button.setAttribute('aria-busy', 'true');
     });
   });
+
   // Coming back with the Back button restores the page from cache with the
   // spinner still on it.
   window.addEventListener('pageshow', function () {
@@ -112,9 +131,30 @@
     });
   });
 
-  // Server errors are announced, not only shown.
+  // Server errors are announced and brought into view if needed.
   var err = document.querySelector('.err');
-  if (err) err.setAttribute('role', 'alert');
+  if (err) {
+    err.setAttribute('role', 'alert');
+    if (!err.hasAttribute('tabindex')) err.setAttribute('tabindex', '-1');
+    var rect = err.getBoundingClientRect();
+    if (rect.top < 0 || rect.top > window.innerHeight * 0.7) {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      err.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // Copy-link buttons shared across done and manage screens.
+  document.querySelectorAll('[data-copy-url]').forEach(function (btn) {
+    if (!navigator.clipboard) { btn.hidden = true; return; }
+    var original = btn.textContent;
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(btn.getAttribute('data-copy-url')).then(function () {
+        btn.textContent = 'Copied';
+        announce('Link copied to clipboard');
+        window.setTimeout(function () { btn.textContent = original; }, 1800);
+      });
+    });
+  });
 
   // The Card ID gets a copy button: it is what support asks for.
   document.querySelectorAll('.cardid code').forEach(function (code) {
@@ -127,7 +167,8 @@
     b.addEventListener('click', function () {
       navigator.clipboard.writeText(code.textContent.trim()).then(function () {
         b.querySelector('span').textContent = 'Copied';
-        setTimeout(function () { b.querySelector('span').textContent = 'Copy'; }, 1600);
+        announce('Card ID copied to clipboard');
+        window.setTimeout(function () { b.querySelector('span').textContent = 'Copy'; }, 1800);
       });
     });
     code.insertAdjacentElement('afterend', b);

@@ -36,7 +36,7 @@
              POST admin.export.qr-zip with hidden format=svg. --}}
         <button class="btn" type="button" id="tplexport-open">Download all templates (PNG)</button>
         <form method="POST" action="{{ route('admin.export.activation') }}"
-              onsubmit="return confirm('This CSV lists the activation PIN for every card. Continue?')">@csrf
+              onsubmit="return confirm('This CSV lists the activation PIN for every issued card. Continue?')">@csrf
           <button class="btn" type="submit">Activation manifest</button>
         </form>
       </div>
@@ -157,7 +157,10 @@
         $qrOn     = $card->qrIsConfigured();
       @endphp
       <tr>
-        <td data-label="Card Number"><strong>{{ $card->card_number }}</strong></td>
+        <td data-label="Card Number">
+          <strong>{{ $card->card_number }}</strong>
+          <span class="badge b-off">{{ $card->isOwnerAdded() ? 'Owner-added' : 'Issued' }}</span>
+        </td>
         <td data-label="Public ID"><code>{{ $card->public_id }}</code></td>
         {{-- qrIsConfigured(), not raw truthiness: the counters above use its SQL
              twin, and a destination of "0" would otherwise read as Unconfigured

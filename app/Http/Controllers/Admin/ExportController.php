@@ -40,7 +40,7 @@ class ExportController extends Controller
 
         $format = $data['format'] ?? 'svg';
 
-        $cards = Card::query()
+        $cards = Card::query()->where('source', 'issued')
             ->when(! empty($data['public_ids']), fn ($q) => $q->whereIn('public_id', $data['public_ids']))
             ->orderBy('id')
             ->get();
@@ -111,7 +111,7 @@ class ExportController extends Controller
             'template_id' => ['required', 'exists:sticker_templates,id'],
         ]);
 
-        $cards = Card::query()
+        $cards = Card::query()->where('source', 'issued')
             ->get()
             ->filter(function (Card $card) use ($data) {
                 if (preg_match('/^CARD-0*(\d+)$/i', $card->card_number, $matches) !== 1) {
@@ -152,7 +152,7 @@ class ExportController extends Controller
         // more care than a fresh-card manifest.
         $csv = "card_number,public_id,activation_pin,pin_personalized,qr_url,nfc_url\n";
 
-        Card::query()->orderBy('id')->chunk(200, function ($chunk) use (&$csv) {
+        Card::query()->where('source', 'issued')->orderBy('id')->chunk(200, function ($chunk) use (&$csv) {
             foreach ($chunk as $card) {
                 $csv .= implode(',', [
                     $this->csv($card->card_number),

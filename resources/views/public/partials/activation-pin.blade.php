@@ -5,7 +5,7 @@
      and one-time-code makes iPhones suggest the latest text-message code,
      which is never the right number. --}}
 @php $pinHintId = 'activation_pin-hint'; @endphp
-<label for="activation_pin">{{ $card->pinIsPersonalized() ? 'Your card PIN' : 'Activation PIN' }}</label>
+<label for="activation_pin">{{ $card->pinIsPersonalized() ? 'Your card PIN' : 'Card PIN' }}</label>
 <input class="pin" id="activation_pin" name="activation_pin" type="tel" inputmode="numeric"
        maxlength="6" autocomplete="off" placeholder="6-digit PIN" required
        aria-describedby="{{ $pinHintId }}"
@@ -13,9 +13,9 @@
        @if ($autofocus ?? true) autofocus @endif>
 <span class="hint" id="{{ $pinHintId }}">
   @if ($card->pinIsPersonalized())
-    The PIN you created when you set up this card.
+    Enter the 6-digit PIN you chose for this card.
   @else
-    The 6-digit PIN that came with your card.
+    Enter the 6-digit PIN that came with your card.
   @endif
-  Forgot it? Ask whoever gave you the card, and give them the Card ID below.
+  Need help? Share the Card ID below with the person who gave you the card.
 </span>

@@ -7,211 +7,505 @@
      thin duplicates in search. Only the home page overrides this. --}}
 <meta name="robots" content="@yield('robots', 'noindex, nofollow')">
 <meta name="color-scheme" content="light">
-<title>@yield('title', 'Card Setup')</title>
+<title>@yield('title', 'Card Setup') — ViteSEO NFC Cards</title>
 @include('partials.exo2')
 @yield('head')
 <style>
-/* Public setup pages: light, mobile-first, deliberately plain.
-   No admin navigation or admin actions are ever rendered here. */
-/* The ViteSEO palette, same tokens as the platform and the admin. The teal is
-   a fill and never text: --on-accent is the ink that goes ON it, --accent-ink
-   is the same teal darkened for anything that has to BE teal and readable. */
+/* =====================================================================
+   ViteSEO NFC Cards — Public Owner Journey Layout
+   Light, calm, mobile-first, accessible (WCAG 2.2 AA), zero JS libraries.
+   Shared by setup, profile editor, done, insights, manage, QR, and
+   add-card screens so every owner page inherits one cohesive system.
+   ===================================================================== */
 :root{
-  --bg:#fafafe; --surface:#ffffff; --text:#111827; --text-soft:#374151;
-  --muted:#6b7280; --line:#e5e7ea; --line-strong:#d3d7de;
-  --accent:#4fdbd7; --on-accent:#19414b; --accent-ink:#0e7d79;
-  --accent-soft:#eafbfa; --accent-press:#3ccfcb;
-  --ok-ink:#0f7a33; --ok-soft:#e4f8ec; --ok-line:#a9e6bf;
-  --danger:#f34444; --danger-ink:#c02626; --danger-soft:#fde7e7; --danger-line:#f7b4b4;
-  --radius:14px; --radius-ctl:10px;
+  --bg:#fafafe; --surface:#ffffff; --surface-soft:#f8fafc;
+  --text:#111827; --text-soft:#334155; --muted:#596270;
+  --line:#e5e8ee; --line-strong:#cfd5df;
+  --accent:#4fdbd7; --on-accent:#0a2e34; --accent-ink:#0c6e6b;
+  --accent-soft:#eafbfa; --accent-line:#b6eeec; --accent-press:#3ccfcb;
+  --ok-ink:#0f6b2e; --ok-soft:#e4f8ec; --ok-line:#a3e3ba;
+  --danger:#dc2626; --danger-ink:#b91c1c; --danger-soft:#fef2f2; --danger-line:#f6bcbc;
+  --radius:20px; --radius-ctl:12px;
+  --shadow-card:0 1px 2px rgba(12,26,29,.04),0 10px 28px -8px rgba(12,26,29,.08),0 24px 48px -20px rgba(12,26,29,.09);
+  --shadow-press:0 1px 2px rgba(12,26,29,.10);
+  --ring:0 0 0 3.5px rgba(12,110,107,.24);
+  --ease:cubic-bezier(.22,1,.36,1);
 
-  /* The Style Guide's type scale, same steps as the platform and the admin.
-     An owner screen is a CARD, so its title takes the card-title step (h2)
-     rather than the 37px page title, which would outweigh the card it sits
-     in on a phone. */
+  /* Type scale */
   --t-h1:2.3125rem; --t-h2:1.6875rem; --t-h3:1.3125rem;
   --t-body:1.1875rem; --t-table:1rem; --t-caption:.9375rem; --t-label:.8125rem;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-a{color:var(--accent-ink);text-decoration:none;font-weight:550}
+a{color:var(--accent-ink);text-decoration:none;font-weight:600}
 a:hover{text-decoration:underline}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
 body{
-  margin:0; background:var(--bg); color:var(--text);
+  margin:0; color:var(--text);
+  background:
+    radial-gradient(1100px 440px at 50% -180px,#dff7f6 0%,rgba(223,247,246,0) 70%),
+    radial-gradient(640px 320px at 85% 105%,rgba(79,219,215,.08) 0%,rgba(79,219,215,0) 70%),
+    var(--bg);
   font:var(--t-table)/1.55 "Exo 2",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   -webkit-font-smoothing:antialiased;
-  padding:32px 16px calc(48px + env(safe-area-inset-bottom));
+  text-rendering:optimizeLegibility;
+  padding:24px 16px calc(44px + env(safe-area-inset-bottom));
   min-height:100dvh; display:flex;
 }
-/* margin:auto on a flex child centres it in both directions and, unlike
-   justify-content, never clips the top when the content outgrows the screen.
-   Without it a short screen - the PIN, the chooser, the done page - sat
-   pinned to the top of a desktop monitor with everything else empty. */
-.wrap{width:100%;max-width:430px;margin:auto}
+
+.wrap{width:100%;max-width:448px;margin:auto}
+
+/* ---------- Skip link ---------- */
+.skip-link{
+  position:absolute;left:-9999px;top:12px;z-index:100;
+  padding:10px 16px;border-radius:10px;background:var(--on-accent);color:#fff;font-weight:650;font-size:.9rem;
+}
+.skip-link:focus{left:12px;outline:3px solid var(--accent);outline-offset:2px;text-decoration:none}
+
+/* ---------- Top bar navigation ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:0 0 18px;min-height:44px;
+  animation:vsFadeDown .34s var(--ease) backwards;
+}
+.topbar.has-back{justify-content:space-between}
+.brandbar{
+  display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:4px 2px;
+  color:var(--text);font-weight:700;font-size:.96rem;letter-spacing:-.015em;text-decoration:none;
+}
+.brandbar:hover{text-decoration:none;color:var(--accent-ink)}
+.brandbar svg{width:28px;height:28px;border-radius:8px;flex:0 0 auto;box-shadow:0 2px 6px rgba(10,46,52,.14)}
+.brandbar small{
+  font-weight:650;color:var(--muted);font-size:.76rem;letter-spacing:.02em;
+  padding:2px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
+}
+.topbar-back{
+  display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 13px;
+  border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);
+  color:var(--text-soft);font-size:.84rem;font-weight:650;text-decoration:none;
+  box-shadow:0 1px 2px rgba(12,26,29,.04);
+  transition:border-color .16s var(--ease),background .16s var(--ease),color .16s var(--ease),transform .12s var(--ease);
+}
+.topbar-back:hover{border-color:var(--accent-ink);background:var(--accent-soft);color:var(--accent-ink);text-decoration:none}
+.topbar-back:active{transform:scale(.97)}
+.topbar-back svg{width:15px;height:15px;flex:0 0 auto;transition:transform .16s var(--ease)}
+.topbar-back:hover svg{transform:translateX(-2px)}
+
+/* ---------- Surface card & page-enter motion ---------- */
 .card{
-  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-  padding:26px 22px; box-shadow:0 1px 3px rgba(16,24,40,.06);
+  background:var(--surface); border:1px solid #eaedf2; border-radius:var(--radius);
+  padding:30px 24px 26px; box-shadow:var(--shadow-card);
+  animation:vsCardEnter .42s var(--ease) backwards;
 }
-h1{font-size:var(--t-h2);line-height:1.2;font-weight:700;margin:0 0 8px;letter-spacing:-.02em}
-.sub{color:var(--muted);font-size:var(--t-caption);margin:0 0 20px;line-height:1.4}
-label{display:block;font-weight:500;font-size:.875rem;margin:16px 0 6px;color:var(--text-soft)}
-label .opt{font-weight:400;color:var(--muted)}
-/* Every text-entry type this side actually renders, not a list that grew by
-   accident: an input left off it falls back to the browser's own control and
-   sits in the form looking like it belongs to a different site - which is
-   exactly what the email field did. */
+.fade-in{animation:vsCardEnter .42s var(--ease) backwards}
+
+/* Staggered child reveal: fast and crisp (capped at ~220ms) */
+.stagger > *,.choice,.next li,.tile,.form-section{
+  animation:vsItemEnter .38s var(--ease) backwards;
+}
+.choice:nth-of-type(1),.next li:nth-child(1),.tile:nth-child(1),.form-section:nth-of-type(1),.stagger > :nth-child(1){animation-delay:40ms}
+.choice:nth-of-type(2),.next li:nth-child(2),.tile:nth-child(2),.form-section:nth-of-type(2),.stagger > :nth-child(2){animation-delay:85ms}
+.choice:nth-of-type(3),.next li:nth-child(3),.tile:nth-child(3),.form-section:nth-of-type(3),.stagger > :nth-child(3){animation-delay:130ms}
+.choice:nth-of-type(4),.next li:nth-child(4),.tile:nth-child(4),.form-section:nth-of-type(4),.stagger > :nth-child(4){animation-delay:175ms}
+.form-section:nth-of-type(5),.stagger > :nth-child(5){animation-delay:215ms}
+.form-section:nth-of-type(6),.stagger > :nth-child(6){animation-delay:250ms}
+
+@keyframes vsFadeDown{
+  from{opacity:0;transform:translateY(-6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes vsCardEnter{
+  from{opacity:0;transform:translateY(12px) scale(.992)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes vsItemEnter{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ---------- Typography ---------- */
+h1{font-size:1.54rem;line-height:1.2;font-weight:700;margin:0 0 8px;letter-spacing:-.022em;color:var(--text)}
+.sub{color:var(--muted);font-size:.95rem;margin:0 0 20px;line-height:1.52}
+.card > h1,.card > .sub{text-align:center}
+
+/* ---------- Step progress & story kicker ---------- */
+.step-kicker{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  margin:0 auto 12px;padding:4px 12px;border-radius:999px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);
+  color:var(--accent-ink);font-size:.76rem;font-weight:700;letter-spacing:.02em;
+}
+.step-kicker-wrap{text-align:center}
+.step-kicker.is-done{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok-ink)}
+.step-kicker svg{width:13px;height:13px;flex:0 0 auto}
+
+.steps{
+  display:flex;gap:8px;list-style:none;margin:0 0 22px;padding:0;
+  font-size:.76rem;line-height:1.3;font-weight:650;color:var(--muted);
+}
+.steps li{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;line-height:1.3}
+.steps .bar{height:5px;border-radius:999px;background:#e6e9ef;overflow:hidden;position:relative}
+.steps .bar::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(90deg,var(--accent-ink),var(--accent));
+  transform:scaleX(0);transform-origin:left;
+}
+.steps .done .bar::after{transform:scaleX(1);background:var(--accent-ink)}
+.steps .now .bar::after{
+  transform:scaleX(1);
+  animation:vsBarFill .55s .1s var(--ease) both;
+}
+@keyframes vsBarFill{
+  from{transform:scaleX(.08)}
+  to{transform:scaleX(1)}
+}
+.steps .done{color:var(--text-soft)}
+.steps .done > span:last-child::before{
+  content:"";display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1.5px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c6e6b' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center/contain;
+}
+.steps .now{color:var(--accent-ink)}
+
+/* ---------- Form fields ---------- */
+label{display:block;font-weight:600;font-size:.875rem;margin:18px 0 7px;color:var(--text-soft)}
+label .opt{font-weight:450;color:var(--muted)}
+.hint{display:block;margin:7px 0 0;color:var(--muted);font-size:.83rem;line-height:1.45}
+.field-err{display:flex;gap:6px;align-items:flex-start;margin:7px 0 0;color:var(--danger-ink);font-size:.84rem;font-weight:600;line-height:1.4}
+.field-err[hidden]{display:none}
 input[type=text],input[type=url],input[type=tel],input[type=email],
-input[type=search],input[type=number],input[type=password],select{
-  width:100%;padding:12px 13px;font-size:var(--t-table);border:1px solid var(--line-strong);
-  border-radius:var(--radius-ctl);background:var(--surface);color:var(--text);font-family:inherit;
+input[type=search],input[type=number],input[type=password],select,textarea{
+  width:100%;min-height:50px;padding:13px 14px;font-size:1rem;
+  border:1px solid var(--line-strong);border-radius:var(--radius-ctl);
+  background:var(--surface);color:var(--text);font-family:inherit;
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease),background .15s var(--ease);
 }
-input::placeholder{color:#9aa1ac}
-input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.pin{letter-spacing:.34em;text-align:center;font-size:1.15rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+input[type=text]:hover,input[type=url]:hover,input[type=tel]:hover,input[type=email]:hover,
+input[type=password]:hover,select:hover,textarea:hover{border-color:#aeb6c4}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent-ink);box-shadow:var(--ring)}
+input::placeholder,textarea::placeholder{color:#767f8d}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{
+  border-color:var(--danger-ink);box-shadow:0 0 0 3.5px rgba(185,28,28,.14);
+}
+select{
+  appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer;
+  background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23596270' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center;
+}
+
+/* ---------- PIN input & group ---------- */
+.pin{
+  letter-spacing:.5em;text-indent:.5em;text-align:center;font-size:1.42rem;font-weight:650;
+  min-height:58px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-variant-numeric:tabular-nums;background:#fbfcfd;
+}
+.pin::placeholder{
+  letter-spacing:.05em;text-indent:0;font-size:1rem;font-weight:500;
+  font-family:"Exo 2",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+.pin-group{
+  margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft);
+}
+.pin-group > label:first-child{margin-top:0}
+.pin-group .pin{background:var(--surface)}
+.pin-group-title{display:flex;align-items:center;gap:8px;margin:0 0 3px;font-weight:700;font-size:.94rem;color:var(--text)}
+.pin-group-title svg{width:17px;height:17px;color:var(--accent-ink)}
+.pin-group .hint{margin-top:3px}
+
+/* ---------- Buttons & actions ---------- */
 button.primary,a.primary{
-  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
-  width:100%;margin-top:22px;padding:13px;font-size:var(--t-table);font-weight:600;
-  border:0;border-radius:var(--radius-ctl);background:var(--accent);color:var(--on-accent);cursor:pointer;
-  min-height:46px;font-family:inherit;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;
+  width:100%;margin-top:22px;padding:13px 18px;min-height:52px;
+  font-size:1rem;font-weight:650;letter-spacing:.005em;font-family:inherit;text-decoration:none;
+  border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 8px 18px -10px rgba(12,110,107,.55);
+  transition:background .15s var(--ease),transform .12s var(--ease),box-shadow .15s var(--ease);
 }
-button.primary:hover,a.primary:hover{background:var(--accent-press)}
-button.primary:focus-visible,a.primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-/* ---------- Actions ----------
-   The way out sits BESIDE the thing you came to do. Every owner screen used
-   to spend a whole line on a lone "← Back to my card" underneath its form. */
-.actions{display:flex;gap:10px;align-items:stretch;margin-top:22px}
+button.primary:hover,a.primary:hover{
+  background:var(--accent-press);text-decoration:none;
+  transform:translateY(-1px);
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 10px 22px -10px rgba(12,110,107,.65);
+}
+button.primary:active,a.primary:active{transform:translateY(0) scale(.982);box-shadow:var(--shadow-press)}
+button.primary:focus-visible,a.primary:focus-visible{outline:none;box-shadow:var(--ring)}
+button.primary[disabled]{opacity:.68;cursor:progress}
+
+.is-busy{position:relative;pointer-events:none}
+.is-busy::after{
+  content:"";width:18px;height:18px;margin-left:8px;border-radius:50%;
+  border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.actions{display:flex;gap:10px;align-items:stretch;margin-top:26px}
 .actions .primary{margin-top:0;flex:1;width:auto}
 .btn-2{
   flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  min-height:46px;padding:13px 15px;border:1px solid var(--line-strong);border-radius:9px;
+  min-height:52px;padding:13px 16px;border:1px solid var(--line-strong);border-radius:14px;
   background:var(--surface);color:var(--text-soft);
-  font:inherit;font-size:.875rem;font-weight:600;text-decoration:none;cursor:pointer;
+  font:inherit;font-size:.92rem;font-weight:650;text-decoration:none;cursor:pointer;
+  transition:background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease);
 }
-.btn-2:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);text-decoration:none}
-.btn-2:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-2:hover{background:var(--accent-soft);border-color:var(--accent-ink);color:var(--accent-ink);text-decoration:none}
+.btn-2:active{transform:scale(.982)}
+.btn-2:focus-visible{outline:none;box-shadow:var(--ring)}
 .btn-2 svg{width:16px;height:16px;flex:0 0 auto}
-/* Narrow phones: the arrow alone, so the real action keeps the width. */
 @media (max-width:380px){.btn-2 span{display:none}}
 
-/* A page whose main action is not a form button carries its exit in the
-   heading instead, where it costs no line at all. */
 .head{position:relative;text-align:center;margin-bottom:16px}
 .head h1{margin:0 0 6px}
 .head .sub{margin:0}
-.head .btn-2{position:absolute;left:0;top:-2px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%}
-
-/* Headings speak to the whole screen, so they sit in the middle of it; the
-   fields below stay left-aligned, where they are read. */
-.card > h1,.card > .sub{text-align:center}
+.head .btn-2{position:absolute;left:0;top:-4px;width:44px;height:44px;min-height:0;padding:0;border-radius:50%}
 
 .ghost{
-  width:100%;margin-top:10px;padding:10px;font-size:.88rem;font-weight:550;
-  background:transparent;color:var(--accent-ink);border:1px dashed var(--line-strong);
-  border-radius:9px;cursor:pointer;font-family:inherit;
+  width:100%;margin-top:10px;padding:11px 14px;min-height:46px;font-size:.92rem;font-weight:650;
+  background:transparent;color:var(--accent-ink);border:1.5px dashed var(--line-strong);
+  border-radius:12px;cursor:pointer;font-family:inherit;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:border-color .15s var(--ease),background .15s var(--ease),transform .12s var(--ease);
 }
-.ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.ghost:hover{border-color:var(--accent-ink);background:var(--accent-soft)}
+.ghost:active{transform:scale(.985)}
+
+/* ---------- Alerts & callouts ---------- */
 .err{
-  background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger);
-  padding:11px 13px;border-radius:9px;margin-bottom:18px;font-size:.87rem;
+  background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger-ink);
+  padding:12px 14px 12px 42px;border-radius:12px;margin-bottom:18px;font-size:.9rem;line-height:1.45;
+  position:relative;animation:vsShake .32s var(--ease) both;
 }
-.err ul{margin:0;padding-left:18px}
-.foot{text-align:center;color:var(--muted);font-size:var(--t-label);margin-top:20px}
-.cardid{text-align:center;color:var(--muted);font-size:var(--t-caption);margin:16px 0 0;line-height:1.4}
-.cardid code{font-size:.95em}
-/* One link = one grouped card: label + URL (+ remove) on the first line, the
-   logo dropdown on its own line below. Loose bare fields read as separate
-   questions; the border is what makes the three of them one link. */
-.linkrow{
-  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;
-  border:1px solid var(--line);border-radius:11px;padding:11px;
-  background:var(--surface);
+.err::before{
+  content:"";position:absolute;left:14px;top:13px;width:18px;height:18px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b91c1c' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") no-repeat center/contain;
 }
-.linkrow .t{flex:1 1 32%;min-width:120px}
-.linkrow input{flex:1 1 52%;min-width:0}
-.linkrow select{flex:1 1 100%;font-size:.9rem;padding:9px 11px;color:var(--text-soft)}
-@media (max-width:560px){
-  /* Narrow phones: the label takes the whole first line so the URL is never
-     squeezed beside it. */
-  .linkrow .t{flex-basis:100%}
+.err ul{margin:0;padding-left:0;list-style:none}
+.err li + li{margin-top:4px}
+.err:focus{outline:2px solid var(--danger-ink);outline-offset:2px}
+@keyframes vsShake{
+  0%{opacity:0;transform:translateY(-4px)}
+  40%{opacity:1;transform:translateX(-3px)}
+  70%{transform:translateX(2px)}
+  100%{transform:translateX(0)}
 }
-.ok{font-size:2.2rem;text-align:center;margin:2px 0 10px;color:var(--ok-ink)}
-code{background:#f9fafb;border:1px solid var(--line);padding:2px 7px;border-radius:5px;
- font-size:.85em;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
-/* ---------- Setup progress ----------
-   Three steps, one question per screen. Owners were abandoning a single page
-   that asked for a PIN, a new PIN and every detail at once; the bar is what
-   tells them how much is left. */
-.steps{display:flex;gap:7px;list-style:none;margin:0 0 20px;padding:0;
- font-size:var(--t-label);line-height:1.3;font-weight:700;text-transform:uppercase;
- letter-spacing:.04em;color:var(--muted)}
-.steps li{flex:1;display:flex;flex-direction:column;gap:6px;line-height:1.3}
-.steps .bar{height:4px;border-radius:999px;background:var(--line)}
-.steps .done .bar,.steps .now .bar{background:var(--accent)}
-.steps .now{color:var(--accent-ink)}
+.status{
+  background:var(--ok-soft);border:1px solid var(--ok-line);color:var(--ok-ink);
+  padding:12px 14px;border-radius:12px;margin-bottom:18px;font-size:.9rem;font-weight:600;line-height:1.45;
+}
+.callout{
+  margin-top:16px;padding:12px 14px;border-radius:12px;
+  background:var(--surface-soft);border:1px solid var(--line);
+  color:var(--text-soft);font-size:.86rem;line-height:1.5;text-align:center;
+}
 
-/* ---------- Card-type choices (chooser + manage page) ---------- */
+/* ---------- Card-type choices ---------- */
 .choice{
-  display:flex;align-items:stretch;margin-top:10px;overflow:hidden;
-  border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);
-  transition:border-color .12s ease;
+  display:flex;align-items:stretch;margin-top:12px;overflow:hidden;
+  border:1px solid #dfe3ea;border-radius:16px;background:var(--surface);
+  transition:border-color .16s var(--ease),box-shadow .16s var(--ease),transform .14s var(--ease);
 }
-.choice:hover,.choice.now{border-color:var(--accent)}
+.choice:hover,.choice.now{border-color:var(--accent-ink);box-shadow:0 10px 22px -14px rgba(12,26,29,.22)}
+.choice:has(.choice-go:active){transform:scale(.988)}
 .choice-go{
-  flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:15px;
+  flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:16px;min-height:78px;
   color:var(--text);text-decoration:none;font-weight:500;
 }
-.choice-go:hover{text-decoration:none;background:var(--accent-soft)}
-.choice .ct{display:block;font-weight:600;font-size:var(--t-table);margin-bottom:3px}
-.choice .cd{display:block;color:var(--muted);font-size:var(--t-caption);line-height:1.4;font-weight:400}
-.choice .arrow{margin-left:auto;color:var(--muted);flex:0 0 auto}
-.now-badge{
-  margin-left:auto;flex:0 0 auto;font-size:.72rem;font-weight:600;color:var(--accent-ink);
-  background:var(--accent-soft);border:1px solid var(--accent);border-radius:999px;padding:3px 10px;
+.choice-go:hover{text-decoration:none;background:rgba(234,251,250,.45)}
+.choice-go:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px;border-radius:15px}
+.choice-ico{
+  flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1px rgba(12,110,107,.14);
+  transition:transform .16s var(--ease),background .16s var(--ease);
 }
-/* The eye sits BESIDE the link, never inside it: an <a> may not contain a
-   <button>, and the two do different things - one previews, one commits. */
+.choice:hover .choice-ico{transform:scale(1.04)}
+.choice-ico svg{width:23px;height:23px}
+.choice .ct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:1.02rem;margin-bottom:3px;color:var(--text)}
+.choice .cd{display:block;color:var(--muted);font-size:.88rem;line-height:1.45;font-weight:450}
+.choice .arrow{margin-left:auto;color:var(--muted);flex:0 0 auto;transition:transform .16s var(--ease),color .16s var(--ease)}
+.choice:hover .arrow{transform:translateX(3px);color:var(--accent-ink)}
+.badge{
+  display:inline-flex;align-items:center;font-size:.68rem;font-weight:750;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--on-accent);background:var(--accent);border-radius:999px;padding:3px 8px;line-height:1.2;
+}
+.now-badge{
+  margin-left:auto;flex:0 0 auto;font-size:.72rem;font-weight:700;color:var(--accent-ink);
+  background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;padding:3px 10px;
+}
 .eye{
-  flex:0 0 auto;width:66px;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:3px;border:0;border-left:1px solid var(--line);
+  flex:0 0 auto;width:72px;min-height:44px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;border:0;border-left:1px solid #eceef2;
   background:var(--surface);color:var(--accent-ink);cursor:pointer;
-  font:inherit;font-size:.63rem;font-weight:600;
+  font:inherit;font-size:.75rem;font-weight:650;
+  transition:background .15s var(--ease),color .15s var(--ease);
 }
 .eye:hover{background:var(--accent-soft)}
-.eye:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.eye:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px}
 .eye svg{width:19px;height:19px}
 
-/* ---------- Phone preview ----------
-   A mock of the tapped page, not the page itself: it has to redraw on every
-   keystroke, before anything is saved, so it is drawn from the same field
-   values the form is about to submit. */
+/* ---------- Celebration / Success emblem ---------- */
+.celebrate{
+  position:relative;width:84px;height:84px;margin:2px auto 16px;display:grid;place-items:center;
+}
+.celebrate::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  border:2px solid rgba(15,107,46,.22);
+  animation:vsHalo 1.1s .2s var(--ease) both;
+}
+.ok{
+  position:relative;z-index:1;width:68px;height:68px;margin:0 auto;border-radius:50%;
+  display:grid;place-items:center;background:var(--ok-soft);color:var(--ok-ink);font-size:0;
+  box-shadow:0 0 0 8px rgba(228,248,236,.65);
+  animation:vsOkPop .48s var(--ease) both;
+}
+.card > .ok{margin:2px auto 16px}
+.ok svg{width:34px;height:34px}
+.ok svg path{stroke-dasharray:34;stroke-dashoffset:34;animation:draw .48s .22s var(--ease) forwards}
+.sparks{position:absolute;inset:0;pointer-events:none}
+.sparks i{
+  position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;
+  opacity:0;animation:vsSpark .85s .24s var(--ease) both;
+}
+.sparks i:nth-child(1){background:#4fdbd7;--tx:0px;--ty:-48px}
+.sparks i:nth-child(2){background:#0f6b2e;--tx:36px;--ty:-34px;width:6px;height:6px;animation-delay:.28s}
+.sparks i:nth-child(3){background:#f59e0b;--tx:48px;--ty:2px;border-radius:2px;animation-delay:.3s}
+.sparks i:nth-child(4){background:#0c6e6b;--tx:32px;--ty:38px;width:6px;height:6px;animation-delay:.33s}
+.sparks i:nth-child(5){background:#4fdbd7;--tx:-36px;--ty:-32px;border-radius:2px;animation-delay:.27s}
+.sparks i:nth-child(6){background:#16a34a;--tx:-48px;--ty:4px;width:6px;height:6px;animation-delay:.31s}
+.sparks i:nth-child(7){background:#f59e0b;--tx:-32px;--ty:38px;animation-delay:.34s}
+.sparks i:nth-child(8){background:#0c6e6b;--tx:0px;--ty:48px;width:5px;height:5px;animation-delay:.36s}
+
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes vsOkPop{
+  0%{opacity:0;transform:scale(.68)}
+  70%{opacity:1;transform:scale(1.06)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes vsHalo{
+  0%{opacity:.9;transform:scale(.75)}
+  100%{opacity:0;transform:scale(1.45)}
+}
+@keyframes vsSpark{
+  0%{opacity:0;transform:translate(0,0) scale(.4)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1.05)}
+}
+
+/* ---------- Utility icon circle (phone, email, not-ready, 404) ---------- */
+.hero-icon{
+  width:56px;height:56px;margin:0 auto 14px;border-radius:16px;
+  display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);
+  border:1px solid var(--accent-line);
+}
+.hero-icon svg{width:26px;height:26px}
+.hero-icon--muted{background:var(--surface-soft);color:var(--muted);border-color:var(--line)}
+
+/* ---------- Live URL bar ---------- */
+.live-url{
+  display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface-soft);
+}
+.live-url .dot{
+  width:8px;height:8px;border-radius:50%;background:#16a34a;
+  box-shadow:0 0 0 3px rgba(22,163,74,.2);flex:0 0 auto;
+  animation:vsPulse 2.4s ease-in-out infinite;
+}
+@keyframes vsPulse{
+  0%,100%{box-shadow:0 0 0 3px rgba(22,163,74,.2)}
+  50%{box-shadow:0 0 0 6px rgba(22,163,74,.08)}
+}
+.live-url span{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:.9rem;font-weight:550;color:var(--text-soft);font-variant-numeric:tabular-nums;
+}
+.live-url button{
+  flex:0 0 auto;min-height:38px;padding:6px 13px;border:1px solid var(--line-strong);border-radius:9px;
+  background:var(--surface);font:inherit;font-size:.82rem;font-weight:650;color:var(--text);cursor:pointer;
+  transition:border-color .15s var(--ease),color .15s var(--ease),background .15s var(--ease);
+}
+.live-url button:hover{border-color:var(--accent-ink);color:var(--accent-ink);background:var(--accent-soft)}
+
+/* ---------- Card ID & footer ---------- */
+.cardid{
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  margin:22px 0 0;color:var(--muted);font-size:.82rem;line-height:1.4;text-align:center;
+}
+code{
+  background:#f3f5f8;border:1px solid var(--line);padding:3px 8px;border-radius:6px;
+  font-size:.86em;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);
+}
+.cardid code{font-size:.85rem;letter-spacing:.05em;padding:4px 9px;border-radius:7px}
+.copy-id{
+  display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 10px;border-radius:8px;
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--text-soft);
+  font:inherit;font-size:.78rem;font-weight:650;cursor:pointer;
+  transition:border-color .15s var(--ease),color .15s var(--ease),background .15s var(--ease);
+}
+.copy-id:hover{border-color:var(--accent-ink);color:var(--accent-ink);background:var(--accent-soft)}
+.copy-id svg{width:13px;height:13px}
+
+.foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:20px}
+.site-foot{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;
+  margin-top:22px;color:var(--muted);font-size:.8rem;text-align:center;
+}
+.site-foot-badge{display:inline-flex;align-items:center;gap:5px}
+.site-foot svg{width:13px;height:13px;flex:0 0 auto;color:var(--accent-ink)}
+.site-foot a{color:var(--muted);font-weight:600}
+.site-foot a:hover{color:var(--accent-ink)}
+
+/* ---------- Link rows ---------- */
+.linkrow{
+  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;
+  border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--surface);
+  transition:border-color .15s var(--ease);
+}
+.linkrow:focus-within{border-color:var(--accent-line)}
+.linkrow .t{flex:1 1 32%;min-width:120px}
+.linkrow input{flex:1 1 52%;min-width:0}
+.linkrow select{flex:1 1 100%;font-size:.95rem;padding:10px 38px 10px 12px;color:var(--text-soft)}
+.remove-link{
+  flex:0 0 auto;width:46px;align-self:stretch;min-height:46px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--danger-line);border-radius:10px;cursor:pointer;
+  background:var(--surface);color:var(--danger-ink);font-size:1.15rem;line-height:1;
+  font-family:inherit;transition:background .12s ease,border-color .12s ease;
+}
+.remove-link:hover{background:var(--danger-soft);border-color:var(--danger-ink)}
+.remove-link:focus-visible{outline:2px solid var(--danger-ink);outline-offset:2px}
+@media (max-width:560px){.linkrow .t{flex-basis:100%}}
+
+/* ---------- Form sections ---------- */
+.form-section{margin-top:26px;padding-top:22px;border-top:1px solid #eef0f4}
+.form-section:first-child{margin-top:4px;padding-top:0;border-top:0}
+.form-section > h2{font-size:1rem;font-weight:700;margin:0;letter-spacing:-.01em;color:var(--text)}
+.form-section > .section-sub{color:var(--muted);font-size:.86rem;margin:4px 0 0;line-height:1.48}
+
+/* ---------- Phone preview ---------- */
 .pv-modal{border:0;background:transparent;padding:0;max-width:94vw;overflow:visible}
-.pv-modal::backdrop{background:rgba(16,24,40,.6)}
-.pv-box{background:var(--surface);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(16,24,40,.3)}
-.pv-title{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 13px;font-size:.9rem;font-weight:640}
-.pv-close{border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;
- padding:6px 11px;font:inherit;font-size:.8rem;cursor:pointer;color:var(--text-soft)}
-.pv-close:hover{background:var(--accent-soft);border-color:var(--accent)}
-.pv-note{color:var(--muted);font-size:.76rem;text-align:center;margin:11px 0 0;line-height:1.45}
+.pv-modal::backdrop{background:rgba(12,26,29,.62);backdrop-filter:blur(4px)}
+.pv-box{background:var(--surface);border-radius:18px;padding:18px;box-shadow:0 24px 54px rgba(12,26,29,.32);animation:vsCardEnter .24s var(--ease) both}
+.pv-title{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 13px;font-size:.92rem;font-weight:700}
+.pv-close,.pv-hide{
+  min-height:36px;padding:7px 13px;border:1px solid var(--line-strong);background:var(--surface);
+  border-radius:10px;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer;color:var(--text-soft);
+  transition:background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease);
+}
+.pv-close:hover,.pv-hide:hover{background:var(--accent-soft);border-color:var(--accent-ink);color:var(--accent-ink)}
+.pv-note{color:var(--muted);font-size:.78rem;text-align:center;margin:12px 0 0;line-height:1.45}
 .pv-phone{
   width:250px;max-width:100%;margin:0 auto;overflow:hidden;background:var(--bg);
-  border:8px solid #1f2430;border-radius:28px;box-shadow:0 6px 18px rgba(16,24,40,.18);
+  border:8px solid #1a222c;border-radius:34px;
+  box-shadow:0 22px 44px -18px rgba(12,26,29,.34),0 2px 6px rgba(12,26,29,.08);
 }
-.pv-bezel{height:17px;background:#1f2430;position:relative}
+.pv-bezel{height:17px;background:#1a222c;position:relative}
 .pv-bezel::after{content:"";position:absolute;left:50%;top:5px;transform:translateX(-50%);
- width:44px;height:5px;border-radius:999px;background:#39404e}
-.pv-screen{height:355px;overflow-y:auto;padding:14px 12px;background:var(--bg);color:var(--text);
- font-size:12px;line-height:1.45}
+  width:44px;height:5px;border-radius:999px;background:#394350}
+.pv-screen{height:355px;overflow-y:auto;padding:14px 12px;background:var(--bg);color:var(--text);font-size:12px;line-height:1.45}
 .pv-head{text-align:center;margin-bottom:12px}
-/* Both the avatar and the blurred cover behind it are painted by setting
-   background-image from JS, so the shorthand fixes size and position here. */
 .pv-ava{width:52px;height:52px;border-radius:50%;background:var(--line) center/cover no-repeat;
- border:1px solid var(--line);display:block;margin:0 auto 8px}
+  border:1px solid var(--line);display:block;margin:0 auto 8px}
 .pv-name{font-size:13px;font-weight:650;margin:0;overflow-wrap:anywhere}
-.pv-sub{color:#6b7280;font-size:11px;margin:3px 0 0;overflow-wrap:anywhere}
-.pv-eyebrow{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#6b7280;
- text-align:center;margin:0 0 3px}
+.pv-sub{color:#596270;font-size:11px;margin:3px 0 0;overflow-wrap:anywhere}
+.pv-eyebrow{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#596270;text-align:center;margin:0 0 3px}
 .pv-big{font-size:16px;font-weight:650;text-align:center;margin:0 0 14px;overflow-wrap:anywhere}
 .pv-link{
   display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px;
@@ -220,9 +514,6 @@ code{background:#f9fafb;border:1px solid var(--line);padding:2px 7px;border-radi
 }
 .pv-link .pv-ic{display:inline-flex;flex:0 0 auto;color:#20262e}
 .pv-link .pv-ic svg{width:14px;height:14px;fill:currentColor;display:block}
-/* An outlined mark declares fill="none" and draws with its stroke; the
-   blanket fill above would turn the globe and the Instagram square into
-   solid blobs, so it is handed back to the attribute. */
 .pv-link .pv-ic svg[fill="none"]{fill:none}
 .pv-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .pv-primary .pv-ic{color:var(--on-accent)}
@@ -231,257 +522,41 @@ code{background:#f9fafb;border:1px solid var(--line);padding:2px 7px;border-radi
 .pv-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-bottom:8px}
 .pv-f{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}
 .pv-panel .pv-f:last-child{border-bottom:0}
-.pv-f .pv-k{color:#6b7280;flex:0 0 auto}
+.pv-f .pv-k{color:#596270;flex:0 0 auto}
 .pv-f .pv-v{text-align:right;overflow-wrap:anywhere}
-.pv-empty{color:#9aa1ac;text-align:center;font-size:11px;padding:26px 10px;line-height:1.6}
-.pv-cover{height:54px;margin:-14px -12px 10px;background:#cbd5e1 center/cover no-repeat;
-  filter:blur(7px) saturate(1.15);opacity:.9}
-/* A real cover photo is its own subject, so the preview shows it clean instead
-   of blurred, exactly as the live page will. */
+.pv-empty{color:#6b7280;text-align:center;font-size:11px;padding:26px 10px;line-height:1.6}
+.pv-cover{height:54px;margin:-14px -12px 10px;background:#cbd5e1 center/cover no-repeat;filter:blur(7px) saturate(1.15);opacity:.9}
 .pv-cover-photo{filter:none;opacity:1;height:auto;aspect-ratio:4/1}
-/* A profile preview painted in the page colour the owner chose. */
 .pv-screen.pv-paged{background:var(--pv-page);transition:background-color .2s ease}
 .pv-paged .pv-name{color:var(--pv-ink)}
 .pv-paged .pv-sub{color:var(--pv-ink-dim)}
 .pv-paged .pv-ava{border-color:rgba(255,255,255,.5)}
 
-/* ---------- Details screen: form beside its live preview ---------- */
+/* ---------- Setup two-column layout with live preview ---------- */
 .setup{display:grid;gap:14px}
 .pv-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.pv-lbl{font-size:.78rem;font-weight:600;color:var(--text-soft)}
-.pv-hide{border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;
- padding:5px 10px;font:inherit;font-size:.75rem;cursor:pointer;color:var(--text-soft)}
-.pv-hide:hover{background:var(--accent-soft);border-color:var(--accent)}
+.pv-lbl{font-size:.82rem;font-weight:650;color:var(--text-soft)}
+.pv-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a;margin-right:7px;vertical-align:1px;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
 .pv-side[data-collapsed="1"] .pv-phone{display:none}
+
 @media (max-width:899px){
-  /* On a phone the preview rides along at the top of the screen, small enough
-     to leave room for the keyboard. */
-  .pv-side{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;
-   box-shadow:0 7px 9px -9px rgba(16,24,40,.5)}
-  .pv-side .pv-phone{width:180px;border-width:6px;border-radius:22px}
-  .pv-side .pv-screen{height:196px;padding:11px 9px}
-}
-@media (min-width:900px){
-  .wrap.wide{max-width:900px}
-  .setup{grid-template-columns:minmax(0,1fr) 290px;align-items:start;gap:22px}
-  .setup .setup-main{order:1;min-width:0}
-  /* A panel of its own beside the form's panel. Bare on the page, the phone
-     read as something that had come loose from the layout rather than as the
-     other half of it. */
-  .setup .pv-side{
-    order:2;position:sticky;top:24px;
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-    padding:15px 14px 18px;box-shadow:0 1px 3px rgba(16,24,40,.06);
-  }
-}
-
-/* A laptop or a monitor. The column stays a column - a form 900px wide is
-   harder to read, not easier - but it stops looking like a phone screenshot
-   dropped onto a desktop: more padding, slightly larger type, and a preview
-   big enough to actually judge. */
-@media (min-width:1000px){
-  body{padding:48px 24px}
-  .wrap{max-width:470px}
-  .wrap.wide{max-width:1020px}
-  .card{padding:32px 30px}
-  h1{font-size:1.34rem}
-  .sub{font-size:.95rem}
-  .choice-go{padding:17px}
-  .choice .ct{font-size:1.02rem}
-  .choice .cd{font-size:.87rem}
-  .setup{grid-template-columns:minmax(0,1fr) 320px;gap:30px}
-  .pv-phone{width:280px}
-  .pv-screen{height:420px}
-  /* Room for all three controls on one line, so a link reads as one thing
-     rather than as a field with a dropdown parked underneath it. */
-  .linkrow{flex-wrap:nowrap}
-  .linkrow .t{flex:0 0 165px;min-width:0}
-  .linkrow input[type=url]{flex:1 1 auto;min-width:0}
-  .linkrow select{flex:0 0 175px;order:2}
-  /* Remove goes last on one line. It sits next to the fields on a phone,
-     where the dropdown is on its own line below and the end of the row is
-     the end of the URL. */
-  .linkrow .remove-link{order:3}
-}
-
-/* =====================================================================
-   Premium layer (Dec 2026). Sits on top of everything above so every owner
-   screen picks it up at once without its markup contract changing.
-
-   What it follows, and why:
-   - WCAG 2.2 AA: 4.5:1 text, visible focus, 44px targets (2.5.8), errors
-     named in text and tied to their field, motion only when wanted.
-   - Platform conventions people already trust (iOS / Material / Stripe-style
-     onboarding): one primary action, 48-52px controls, 16px inputs so iOS
-     never zooms, a pressed state, a busy state, and nothing that can be
-     submitted twice.
-   - The same palette: teal stays a fill, never text. "Premium" here is
-     restraint, spacing and finish, not new colours.
-   ===================================================================== */
-:root{
-  --radius:20px; --radius-ctl:12px;
-  --shadow-card:0 1px 2px rgba(16,24,40,.04),0 8px 24px -6px rgba(16,24,40,.08),0 24px 48px -18px rgba(16,24,40,.10);
-  --shadow-press:0 1px 2px rgba(16,24,40,.08);
-  --ring:0 0 0 4px rgba(79,219,215,.28);
-  --ease:cubic-bezier(.2,.7,.2,1);
-}
-body{background:
-  radial-gradient(1200px 480px at 50% -220px,#e6f8f7 0%,rgba(230,248,247,0) 70%),
-  var(--bg);
-  text-rendering:optimizeLegibility}
-.card{padding:30px 24px 26px;box-shadow:var(--shadow-card);border-color:#eceef1}
-h1{font-size:1.5rem;line-height:1.22;letter-spacing:-.022em;margin-bottom:6px}
-.sub{font-size:.95rem;line-height:1.5}
-
-/* Brand bar: who is asking for a PIN, before anything else. */
-.brandbar{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 18px;
-  color:var(--text);font-weight:700;font-size:.95rem;letter-spacing:-.01em;text-decoration:none}
-.brandbar:hover{text-decoration:none}
-.brandbar svg{width:26px;height:26px;border-radius:8px;flex:0 0 auto}
-.brandbar small{font-weight:600;color:var(--muted);font-size:.8rem;letter-spacing:.02em;
-  padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
-.foot{display:flex;align-items:center;justify-content:center;gap:6px;color:#6b7280;font-size:.78rem}
-.foot svg{width:13px;height:13px}
-
-/* Fields */
-label{font-weight:600;font-size:.875rem;color:var(--text-soft);margin:18px 0 7px}
-.hint{display:block;margin:7px 0 0;color:var(--muted);font-size:.82rem;line-height:1.45}
-.field-err{display:flex;gap:6px;align-items:flex-start;margin:7px 0 0;color:var(--danger-ink);font-size:.84rem;font-weight:550;line-height:1.4}
-.field-err[hidden]{display:none}
-input[type=text],input[type=url],input[type=tel],input[type=email],
-input[type=search],input[type=number],input[type=password],select{
-  min-height:50px;padding:13px 14px;font-size:1rem;border-radius:var(--radius-ctl);
-  border-color:#d5d9e0;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),background .15s var(--ease)}
-input[type=text]:hover,input[type=url]:hover,input[type=tel]:hover,input[type=email]:hover,select:hover{border-color:#b9bfc9}
-input:focus,select:focus{border-color:var(--accent-ink);box-shadow:var(--ring)}
-input::placeholder{color:#8a919c}
-input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--danger-ink);box-shadow:0 0 0 4px rgba(192,38,38,.12)}
-/* A chevron of our own, so the control looks the same on every phone. */
-select{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer;
-  background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%236b7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center}
-.linkrow select{font-size:1rem}
-
-/* PIN: one field, read like a code. */
-.pin{font-size:1.4rem;letter-spacing:.5em;text-indent:.5em;font-weight:600;min-height:58px;
-  font-variant-numeric:tabular-nums;background:#fbfcfd}
-.pin::placeholder{letter-spacing:.06em;text-indent:0;font-size:1rem;font-weight:500;
-  font-family:"Exo 2",-apple-system,BlinkMacSystemFont,sans-serif}
-.pin-group{margin-top:6px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fbfcfd}
-.pin-group > label:first-child{margin-top:0}
-.pin-group .pin{background:var(--surface)}
-.pin-group-title{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-weight:700;font-size:.92rem}
-.pin-group-title svg{width:17px;height:17px;color:var(--accent-ink)}
-.pin-group .hint{margin-top:2px}
-
-/* Buttons */
-button.primary,a.primary{min-height:52px;border-radius:14px;font-size:1rem;font-weight:650;letter-spacing:.005em;
-  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 16px -8px rgba(14,125,121,.55);
-  transition:background .15s var(--ease),transform .1s var(--ease),box-shadow .15s var(--ease)}
-button.primary:hover,a.primary:hover{text-decoration:none}
-button.primary:active,a.primary:active{transform:scale(.985);box-shadow:var(--shadow-press)}
-button.primary:focus-visible,a.primary:focus-visible{outline:none;box-shadow:var(--ring)}
-button.primary[disabled]{opacity:.65;cursor:progress}
-/* Busy: the label stays (so the button keeps its size) and a spinner joins it. */
-.is-busy{position:relative;pointer-events:none}
-.is-busy::after{content:"";width:18px;height:18px;margin-left:10px;border-radius:50%;
-  border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.btn-2{min-height:52px;border-radius:14px;border-color:#d5d9e0;font-size:.92rem;transition:background .15s var(--ease),border-color .15s var(--ease)}
-.btn-2:active{transform:scale(.985)}
-.head .btn-2{width:44px;height:44px;top:-4px}
-.actions{gap:10px;margin-top:26px}
-.ghost{min-height:46px;border-radius:12px;font-size:.92rem;font-weight:600;border-style:dashed;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px}
-
-/* Messages: named, readable (danger-ink is 5:1 on its tint), and announced. */
-.err{color:var(--danger-ink);border-radius:12px;padding:12px 14px 12px 42px;position:relative;font-size:.9rem;line-height:1.45}
-.err::before{content:"";position:absolute;left:14px;top:13px;width:18px;height:18px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c02626' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") no-repeat center/contain}
-.err ul{padding-left:0;list-style:none}
-.err li + li{margin-top:4px}
-.err:focus{outline:none}
-
-/* Steps: a segmented bar that fills as you go, a check on what is done. */
-.steps{gap:8px;margin:0 0 24px;font-size:.75rem;text-transform:none;letter-spacing:0;font-weight:600}
-.steps .bar{height:5px;background:#e8eaee;overflow:hidden;position:relative}
-.steps .bar::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--accent);
-  transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
-.steps .done .bar,.steps .now .bar{background:#e8eaee}
-.steps .done .bar::after,.steps .now .bar::after{transform:scaleX(1)}
-.steps .done{color:var(--text-soft)}
-.steps .done > span:last-child::before{content:"";display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e7d79' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center/contain}
-.steps .now{color:var(--accent-ink)}
-
-/* Card-type choices: an icon tile, a title, one line, and a clear way in. */
-.choice{border-radius:16px;border-color:#e1e4e9;margin-top:12px;
-  transition:border-color .15s var(--ease),box-shadow .15s var(--ease),transform .15s var(--ease)}
-.choice:hover{box-shadow:0 8px 20px -12px rgba(16,24,40,.25);border-color:var(--accent)}
-.choice:has(.choice-go:active){transform:scale(.992)}
-.choice-go{padding:16px;gap:14px;min-height:76px}
-.choice-go:hover{background:transparent}
-.choice-ico{flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
-  background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1px rgba(14,125,121,.12)}
-.choice-ico svg{width:23px;height:23px}
-.choice .ct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.02rem}
-.choice .cd{font-size:.88rem;line-height:1.45}
-.choice .arrow{transition:transform .15s var(--ease)}
-.choice:hover .arrow{transform:translateX(3px);color:var(--accent-ink)}
-.badge{display:inline-flex;align-items:center;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
-  color:var(--on-accent);background:var(--accent);border-radius:999px;padding:3px 8px;line-height:1.2}
-.eye{width:72px;font-size:.75rem;gap:4px;border-left-color:#eceef1;min-height:44px}
-
-/* Card ID: a chip you can copy, because support asks for it. */
-.cardid{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px 0 0;font-size:.82rem}
-.cardid code{font-size:.85rem;letter-spacing:.06em;padding:4px 9px;border-radius:7px;background:#f5f6f8;border-color:#e6e8ec;color:var(--text)}
-.copy-id{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 10px;border-radius:8px;
-  border:1px solid var(--line);background:var(--surface);color:var(--text-soft);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
-.copy-id:hover{border-color:var(--accent);color:var(--accent-ink)}
-.copy-id svg{width:13px;height:13px}
-
-/* Preview controls: real targets. */
-.pv-close,.pv-hide{min-height:36px;padding:7px 13px;border-radius:10px;font-weight:600}
-.pv-phone{border-radius:34px;box-shadow:0 22px 44px -18px rgba(16,24,40,.35),0 2px 6px rgba(16,24,40,.08)}
-.setup .pv-side{border-color:#eceef1;box-shadow:var(--shadow-card)}
-
-/* Success */
-.ok{width:68px;height:68px;margin:2px auto 16px;border-radius:50%;display:grid;place-items:center;
-  background:var(--ok-soft);color:var(--ok-ink);font-size:0;box-shadow:0 0 0 8px rgba(228,248,236,.55)}
-.ok svg{width:34px;height:34px}
-.ok svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .15s var(--ease) forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-.status{border-radius:12px}
-
-/* Sections inside long forms: chunked, so twenty fields read as five questions. */
-.form-section{margin-top:26px;padding-top:22px;border-top:1px solid #eef0f3}
-.form-section:first-child{margin-top:4px;padding-top:0;border-top:0}
-.form-section > h2{font-size:1rem;font-weight:700;margin:0;letter-spacing:-.01em}
-.form-section > .section-sub{color:var(--muted);font-size:.86rem;margin:3px 0 0;line-height:1.45}
-
-
-/* ---------- Phones: the editing experience ----------
-   Measured at 360, 375 and 390px wide. The rules: the field you are typing in
-   gets the width, the thing you came to do (Save) is always one thumb away,
-   and nothing big sits on top of the form while you type. */
-.pv-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:7px;vertical-align:1px;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
-@media (max-width:899px){
-  /* One column that may shrink below its content: nothing inside may widen the page. */
   .setup{grid-template-columns:minmax(0,1fr)}
   .setup-main{min-width:0}
-  /* Folded: a slim frosted bar that stays at the top. */
-  .pv-side{position:sticky;top:0;z-index:20;margin:0 -16px 12px;padding:8px 16px;
-    background:rgba(250,250,254,.86);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);
-    box-shadow:0 1px 0 rgba(16,24,40,.06)}
+  .pv-side{
+    position:sticky;top:0;z-index:20;margin:0 -16px 12px;padding:8px 16px;
+    background:rgba(250,250,254,.9);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);
+    box-shadow:0 1px 0 rgba(12,26,29,.07);
+  }
   .pv-side .pv-bar{margin:0;min-height:44px}
   .pv-lbl{font-size:.9rem;font-weight:650;color:var(--text)}
   .pv-lbl-long{display:none}
-  .pv-hide{min-height:40px;padding:8px 16px;border-radius:999px;background:var(--text);color:#fff;border-color:var(--text);font-size:.85rem}
-  .pv-hide:hover{background:#1f2937;border-color:#1f2937}
-  .pv-side[data-collapsed="1"] .pv-phone{display:none}
-  /* Open: a full-screen sheet over the form, like an app's preview. */
-  .pv-side[data-collapsed="0"]{position:fixed;inset:0;margin:0;z-index:60;display:flex;flex-direction:column;
+  .pv-hide{min-height:40px;padding:8px 16px;border-radius:999px;background:var(--on-accent);color:#fff;border-color:var(--on-accent);font-size:.85rem}
+  .pv-hide:hover{background:#12444d;border-color:#12444d;color:#fff}
+  .pv-side[data-collapsed="0"]{
+    position:fixed;inset:0;margin:0;z-index:60;display:flex;flex-direction:column;
     padding:calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
-    background:rgba(16,24,40,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:pvIn .22s var(--ease)}
+    background:rgba(12,26,29,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:pvIn .22s var(--ease);
+  }
   .pv-side[data-collapsed="0"] .pv-bar{background:var(--surface);border-radius:16px;padding:6px 6px 6px 14px;margin-bottom:14px}
   .pv-side[data-collapsed="0"] .pv-lbl-long{display:inline}
   .pv-side[data-collapsed="0"] .pv-phone{flex:1;display:flex;flex-direction:column;width:min(330px,100%);max-height:720px;margin:0 auto;border-width:9px;border-radius:40px}
@@ -489,32 +564,69 @@ button.primary[disabled]{opacity:.65;cursor:progress}
   html.pv-open,html.pv-open body{overflow:hidden}
   @keyframes pvIn{from{opacity:0}to{opacity:1}}
 }
+
+@media (min-width:900px){
+  .wrap.wide{max-width:920px}
+  .setup{grid-template-columns:minmax(0,1fr) 296px;align-items:start;gap:24px}
+  .setup .setup-main{order:1;min-width:0}
+  .setup .pv-side{
+    order:2;position:sticky;top:24px;
+    background:var(--surface);border:1px solid #eaedf2;border-radius:var(--radius);
+    padding:16px 15px 18px;box-shadow:var(--shadow-card);
+    animation:vsFadeIn .42s .08s var(--ease) backwards;
+  }
+}
+@keyframes vsFadeIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- Photo pickers ---------- */
+.picker{
+  position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px;
+  border:1.5px dashed #c8cfd9;border-radius:14px;background:var(--surface-soft);
+  transition:border-color .15s var(--ease),background .15s var(--ease);
+}
+.picker:hover,.picker:focus-within{border-color:var(--accent-ink);background:var(--accent-soft)}
+.picker:focus-within{box-shadow:var(--ring)}
+.picker input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0}
+.picker-thumb{
+  flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:#e9edf2 center/cover no-repeat;
+  display:grid;place-items:center;color:var(--muted);box-shadow:inset 0 0 0 1px rgba(12,26,29,.08);
+}
+.picker--wide .picker-thumb{width:84px;height:48px;border-radius:10px}
+.picker-thumb svg{width:22px;height:22px}
+.picker-thumb.has-img svg{display:none}
+.picker-text{flex:1;min-width:0}
+.picker-title{display:block;font-weight:650;font-size:.95rem;color:var(--text)}
+.picker-sub{display:block;font-size:.81rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picker-btn{
+  flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--line-strong);font-size:.82rem;font-weight:650;color:var(--text);
+}
+
+/* ---------- Mobile polish (<= 599px) ---------- */
 @media (max-width:599px){
   body{padding:14px 12px calc(28px + env(safe-area-inset-bottom))}
   .pv-side{margin:0 -12px 12px;padding:8px 12px}
-  .brandbar{margin-bottom:12px}
+  .topbar{margin-bottom:12px}
+  .brandbar small{display:none}
   .card{padding:22px 16px 18px;border-radius:18px}
   .wrap.wide .card{padding-top:20px}
   h1{font-size:1.38rem}
   .sub{font-size:.92rem}
-  /* Progress: one line each, whatever the phone. */
-  .steps{gap:6px;margin-bottom:20px;font-size:.7rem}
-  .steps li{min-width:0}
+  .steps{gap:6px;margin-bottom:20px;font-size:.71rem}
   .steps li > span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .steps .done > span:last-child::before{width:10px;height:10px;margin-right:3px}
-  /* Save stays under the thumb on long forms. */
-  .setup .actions{position:sticky;bottom:0;z-index:15;margin:22px -16px -18px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
-    background:rgba(255,255,255,.9);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);
-    border-top:1px solid #eef0f3;border-radius:0 0 18px 18px}
+  .setup .actions{
+    position:sticky;bottom:0;z-index:15;margin:22px -16px -18px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.92);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);
+    border-top:1px solid #eef0f3;border-radius:0 0 18px 18px;
+  }
   .setup .actions + .cardid,.setup form + .cardid{margin-top:26px}
-  /* Choices: tighter, with the Preview column slim. */
   .choice-go{padding:14px 12px;gap:12px}
   .choice-ico{width:42px;height:42px;border-radius:12px}
   .choice .ct{font-size:.98rem;gap:6px}
-  .badge{font-size:.6rem;padding:2px 7px}
-  .eye{width:62px;font-size:.7rem}
-  /* A link: name and remove on one line, address under it, logo last. */
-  .linkrow{padding:10px;gap:8px;border-radius:14px;background:#fbfcfd}
+  .badge{font-size:.62rem;padding:2px 7px}
+  .eye{width:62px;font-size:.72rem}
+  .linkrow{padding:10px;gap:8px;border-radius:14px;background:var(--surface-soft)}
   .linkrow .t{order:1;flex:1 1 0;min-width:0}
   .linkrow .remove-link{order:2;width:50px;min-height:50px;align-self:auto;border-radius:12px}
   .linkrow input[type=url]{order:3;flex:1 1 100%}
@@ -522,48 +634,70 @@ button.primary[disabled]{opacity:.65;cursor:progress}
   .linkrow:not(:has(.remove-link)) .t{flex-basis:100%}
   label{margin-top:16px}
   .form-section{margin-top:22px;padding-top:20px}
+  .picker{gap:12px;padding:10px 12px}
+  .picker-thumb{width:48px;height:48px}
+  .picker--wide .picker-thumb{width:64px;height:40px}
+  .picker-btn{padding:7px 11px;font-size:.78rem}
 }
 
-/* ---------- Photo pickers ----------
-   A tile with the current picture, what to do, and the format, in place of
-   the browser's bare "Choose File / No file chosen". The real file input
-   covers the tile, so a tap anywhere opens the picker and the cropper, the
-   preview and the form all keep the same field. */
-.picker{position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px;border:1.5px dashed #cfd4dc;border-radius:14px;
-  background:#fbfcfd;transition:border-color .15s var(--ease),background .15s var(--ease)}
-.picker:hover,.picker:focus-within{border-color:var(--accent-ink);background:var(--accent-soft)}
-.picker:focus-within{box-shadow:var(--ring)}
-.picker input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0}
-.picker-thumb{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:#eef0f3 center/cover no-repeat;display:grid;place-items:center;color:#9aa1ac;box-shadow:inset 0 0 0 1px rgba(16,24,40,.06)}
-.picker--wide .picker-thumb{width:84px;height:48px;border-radius:10px}
-.picker-thumb svg{width:22px;height:22px}
-.picker-thumb.has-img svg{display:none}
-.picker-text{flex:1;min-width:0}
-.picker-title{display:block;font-weight:650;font-size:.95rem;color:var(--text)}
-.picker-sub{display:block;font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.picker-btn{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line-strong);font-size:.82rem;font-weight:650;color:var(--text)}
-@media (max-width:599px){.picker{gap:12px;padding:10px 12px}.picker-thumb{width:48px;height:48px}.picker--wide .picker-thumb{width:64px;height:40px}.picker-btn{padding:7px 11px;font-size:.78rem}}
+/* ---------- Desktop polish (>= 1000px) ---------- */
 @media (min-width:1000px){
+  body{padding:44px 24px}
+  .wrap{max-width:480px}
+  .wrap.wide{max-width:1040px}
   .card{padding:36px 34px 30px}
-  h1{font-size:1.6rem}
+  h1{font-size:1.62rem}
+  .sub{font-size:.96rem}
+  .choice-go{padding:18px}
+  .choice .ct{font-size:1.03rem}
+  .choice .cd{font-size:.89rem}
+  .setup{grid-template-columns:minmax(0,1fr) 326px;gap:30px}
+  .pv-phone{width:280px}
+  .pv-screen{height:420px}
+  .linkrow{flex-wrap:nowrap}
+  .linkrow .t{flex:0 0 165px;min-width:0}
+  .linkrow input[type=url]{flex:1 1 auto;min-width:0}
+  .linkrow select{flex:0 0 175px;order:2}
+  .linkrow .remove-link{order:3}
 }
+
+/* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    animation-delay:0ms!important;transition-duration:.01ms!important;
+  }
   .ok svg path{stroke-dashoffset:0}
+  .sparks,.celebrate::before{display:none}
+  .steps .now .bar::after{transform:scaleX(1)}
 }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="wrap @yield('wrapclass')">
-  {{-- Who is asking. A stranger's card asking for a PIN reads very
-       differently with the platform's name above it. --}}
-  <a class="brandbar" href="{{ url('/') }}" aria-label="ViteSEO NFC Cards home">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#4fdbd7"/><path d="M12 13l8 15 8-15" fill="none" stroke="#0a2e34" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>ViteSEO</span><small>NFC Cards</small>
-  </a>
-  @yield('body')
-  <p class="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Secured by ViteSEO</p>
+  <header class="topbar @hasSection('topbar_back') has-back @endif">
+    <a class="brandbar" href="{{ url('/') }}" aria-label="ViteSEO NFC Cards home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#4fdbd7"/><path d="M12 13l8 15 8-15" fill="none" stroke="#0a2e34" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>ViteSEO</span><small>NFC Cards</small>
+    </a>
+    @yield('topbar_back')
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    @yield('body')
+  </main>
+
+  <footer class="site-foot">
+    <span class="site-foot-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+      Secured by ViteSEO
+    </span>
+    <span aria-hidden="true">·</span>
+    <a href="{{ url('/') }}">Home</a>
+  </footer>
 </div>
+<span class="sr-only" id="vs-live" aria-live="polite" aria-atomic="true"></span>
 @include('partials.setup-behaviour')
 </body>
 </html>

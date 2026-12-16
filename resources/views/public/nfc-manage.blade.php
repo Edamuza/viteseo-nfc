@@ -25,6 +25,10 @@
   .live-btn{flex:0 0 auto;min-height:38px;display:inline-flex;align-items:center;padding:6px 14px;border-radius:9px;border:1px solid var(--line-strong);
     background:var(--surface);color:var(--text);font-size:.84rem;font-weight:650}
   .live-btn:hover{text-decoration:none;border-color:var(--accent);color:var(--accent-ink)}
+  .tag-link{display:block;margin-top:8px;text-align:center;padding:8px}
+  .delete-card summary{color:var(--danger-ink);font-weight:600;cursor:pointer}
+  .delete-card .sect-sub{margin-top:10px}
+  .delete-card button.primary{color:var(--danger-ink);background:var(--danger-soft);border:1px solid var(--danger-line)}
 </style>
 {{-- Deliberately sparse. This page used to open with its own title, then
      repeat the current mode and its description, then head a list that
@@ -56,6 +60,9 @@
         'href' => route('nfc.show', $card->public_id), 'label' => 'Back to my card', 'iconOnly' => true,
       ])
       <h1>Manage your card</h1>
+      @if (filled($card->card_name))
+        <p class="sub" style="overflow-wrap:anywhere">{{ $card->card_name }}</p>
+      @endif
     </div>
 
     @php
@@ -97,6 +104,7 @@
       <span class="live-url">{{ preg_replace('#^https?://#', '', $card->nfcUrl()) }}</span>
       <a class="live-btn" href="{{ route('nfc.show', $card->public_id) }}">View</a>
     </div>
+    <a class="tag-link" href="{{ route('nfc.write', $card) }}">Write to my tag</a>
 
     <div class="sect">
       <h2>Change what your card does</h2>
@@ -154,6 +162,21 @@
         <button class="primary" type="submit">Change PIN</button>
       </form>
     </div>
+
+    @if ($card->isOwnerAdded())
+      <details class="sect delete-card" @if ($errors->hasAny(['delete_pin', 'confirm_delete'])) open @endif>
+        <summary>Delete this card</summary>
+        <p class="sect-sub">This permanently removes your links, photos, details and tap history. The web address on your tag will stop working.</p>
+        <form method="POST" action="{{ route('nfc.manage.delete', $card) }}">
+          @csrf
+          <label for="delete_pin">Enter your PIN again</label>
+          <input class="pin" id="delete_pin" name="delete_pin" type="password" inputmode="numeric"
+                 pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+          <label><input type="checkbox" name="confirm_delete" value="1" required> I understand this can’t be undone.</label>
+          <button class="primary" type="submit">Delete this card</button>
+        </form>
+      </details>
+    @endif
 
   @endif
 

@@ -41,7 +41,7 @@ class CardGenerationService
     /**
      * @return Collection<int, Card>
      */
-    public function generate(int $quantity): Collection
+    public function generate(int $quantity, bool $ownerAdded = false): Collection
     {
         if ($quantity < 1 || $quantity > self::MAX_PER_REQUEST) {
             throw new RuntimeException(
@@ -49,10 +49,13 @@ class CardGenerationService
             );
         }
 
-        return DB::transaction(function () use ($quantity) {
-            // Lock the highest existing row so two concurrent generations cannot
-            // both decide the next card number is the same.
-            $last = Card::query()->lockForUpdate()->orderByDesc('id')->first();
+        return DB::transaction(function () use ($quantity, $ownerAdded) {
+            // Lock the highest number in this series. Sort by length first so
+            // 10000 follows 9999 even though the numbers are stored as strings.
+            $prefix = $ownerAdded ? 'OWN-' : 'CARD-';
+            $last = Card::query()->where('card_number', 'like', $prefix.'%')
+                ->orderByRaw('length(card_number) desc')->orderByDesc('card_number')
+                ->lockForUpdate()->first();
 
             // Parse ONLY the trailing digits. FILTER_SANITIZE_NUMBER_INT would keep
             // the hyphen in "CARD-0050" and yield -50, which collides on the next batch.
@@ -67,24 +70,27 @@ class CardGenerationService
             for ($i = 0; $i < $quantity; $i++) {
                 $pin = $this->generatePin();
 
-                $created->push(Card::create([
-                    'card_number'              => $this->formatCardNumber($next + $i),
+                $card = new Card([
+                    'card_number'              => $this->formatCardNumber($next + $i, $prefix),
                     'public_id'                => $this->generateUniquePublicId(),
                     'activation_pin_hash'      => Hash::make($pin),
                     'activation_pin_encrypted' => $pin,   // 'encrypted' cast handles this
                     'qr_destination'           => null,
                     'qr_configured_at'         => null,
                     'nfc_configured_at'        => null,
-                ]));
+                ]);
+                $card->source = $ownerAdded ? 'own' : 'issued';
+                $card->save();
+                $created->push($card);
             }
 
             return $created;
         });
     }
 
-    public function formatCardNumber(int $n): string
+    public function formatCardNumber(int $n, string $prefix = 'CARD-'): string
     {
-        return 'CARD-'.str_pad((string) $n, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $n, 4, '0', STR_PAD_LEFT);
     }
 
     /**

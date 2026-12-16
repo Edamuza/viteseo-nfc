@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\NfcToolsController;
 use App\Http\Controllers\Admin\SitePageController;
 use App\Http\Controllers\Admin\StickerTemplateController;
+use App\Http\Controllers\Public\AddCardController;
 use App\Http\Controllers\Public\DeployVersionController;
 use App\Http\Controllers\Public\NfcController;
 use App\Http\Controllers\Public\NfcHomeScreenController;
@@ -29,6 +30,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', fn () => response()->view('public.landing'))->name('home');
+
+Route::view('/add-card', 'public.add-card')->name('add-card');
+Route::post('/add-card/lookup', [AddCardController::class, 'lookup'])
+    ->middleware('throttle:20,1,add-card-lookup')->name('add-card.lookup');
+Route::post('/add-card', AddCardController::class)->middleware('throttle:30,1,add-card')->name('add-card.store');
 
 // The commit this server runs, for CI to confirm a deploy landed.
 Route::get('/deploy/version', DeployVersionController::class)->name('deploy.version');
@@ -64,6 +70,9 @@ Route::post('/n/{card}/setup/contact', [NfcController::class, 'storeContact'])->
 Route::get('/n/{card}/manage',         [NfcManageController::class, 'show'])->name('nfc.manage');
 Route::post('/n/{card}/manage/unlock', [NfcManageController::class, 'unlock'])->middleware('throttle:20,1')->name('nfc.manage.unlock');
 Route::post('/n/{card}/manage/pin',    [NfcManageController::class, 'changePin'])->middleware('throttle:20,1')->name('nfc.manage.pin');
+Route::get('/n/{card}/write', [NfcManageController::class, 'write'])->name('nfc.write');
+Route::post('/n/{card}/manage/delete', [NfcManageController::class, 'destroy'])
+    ->middleware('throttle:5,15,delete-card')->name('nfc.manage.delete');
 Route::get('/n/{card}/done',  [NfcController::class, 'done'])->name('nfc.done');
 Route::get('/n/{card}/qr.png', [NfcController::class, 'profileQr'])->name('nfc.profile.qr');
 Route::get('/n/{card}/edit', [NfcProfileEditController::class, 'edit'])->name('nfc.profile.edit');

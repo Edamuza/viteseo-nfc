@@ -59,7 +59,7 @@
          phone, not for print. Downloads are unaffected and remain full quality. --}}
     <figure class="qr-preview">
       <div class="qr-plate">{!! $qrSvg !!}</div>
-      <figcaption class="small muted">Preview only &middot; downloads are full quality</figcaption>
+      <figcaption class="small muted">Preview only @unless ($card->isOwnerAdded()) &middot; downloads are full quality @endunless</figcaption>
     </figure>
 
     <div class="qr-detail">
@@ -69,17 +69,21 @@
       </div>
       <div class="row row-tight" style="margin-bottom:18px">
         <button class="btn btn-sm" type="button" onclick="copyText('qrurl',this)">Copy URL</button>
-        <a class="btn btn-sm" href="{{ route('admin.cards.qr.svg', $card->public_id) }}">Download SVG</a>
-        <a class="btn btn-sm" href="{{ route('admin.cards.qr.png', $card->public_id) }}">Download PNG</a>
-        <a class="btn btn-sm" href="{{ route('admin.cards.sticker.download', $card->public_id) }}">Download sticker template</a>
+        @unless ($card->isOwnerAdded())
+          <a class="btn btn-sm" href="{{ route('admin.cards.qr.svg', $card->public_id) }}">Download SVG</a>
+          <a class="btn btn-sm" href="{{ route('admin.cards.qr.png', $card->public_id) }}">Download PNG</a>
+          <a class="btn btn-sm" href="{{ route('admin.cards.sticker.download', $card->public_id) }}">Download sticker template</a>
+        @endunless
       </div>
-      @if ($activeStickerTemplate)
+      @if ($activeStickerTemplate && ! $card->isOwnerAdded())
         <p class="small muted" style="margin:-12px 0 18px">Uses {{ $activeStickerTemplate->name }}. <a href="{{ route('admin.sticker-templates.index') }}">Change the active template</a></p>
       @endif
 
       <label class="fld">Current destination</label>
       @if ($qrOn)
         <p class="small" style="margin:0 0 14px"><code>{{ $card->qr_destination }}</code></p>
+      @elseif ($card->isOwnerAdded())
+        <p class="small muted" style="margin:0 0 14px">Not configured</p>
       @else
         <p class="small muted" style="margin:0 0 14px">Not configured &mdash; the sticker still prints, and scans show the setup page until a destination is set.</p>
       @endif

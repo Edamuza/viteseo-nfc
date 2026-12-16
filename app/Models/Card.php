@@ -49,6 +49,11 @@ class Card extends Model
         return $this->pin_personalized_at !== null;
     }
 
+    public function isOwnerAdded(): bool
+    {
+        return $this->source === 'own';
+    }
+
     /** Public routes resolve by public_id, never by the internal numeric id. */
     public function getRouteKeyName(): string
     {

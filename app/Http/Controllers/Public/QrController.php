@@ -57,13 +57,13 @@ class QrController extends Controller
         $data = $request->validate([
             'activation_pin' => ['required', 'string', 'digits:6'],
             'destination'    => ['required', 'string', new SafeExternalUrl()],
-        ], [], ['activation_pin' => 'activation PIN', 'destination' => 'destination URL']);
+        ], [], ['activation_pin' => 'card PIN', 'destination' => 'destination URL']);
 
         if (! $this->cards->verifyPin($card, $data['activation_pin'])) {
             RateLimiter::hit($this->throttleKey($request, $card, 'qr'), 900);
 
             return back()
-                ->withErrors(['activation_pin' => 'That activation PIN is not correct.'])
+                ->withErrors(['activation_pin' => 'That card PIN is not correct.'])
                 ->withInput($request->except('activation_pin'));
         }
 
