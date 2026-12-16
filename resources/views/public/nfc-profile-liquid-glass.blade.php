@@ -202,6 +202,13 @@ footer nav a:hover{color:var(--sky-ink)}
 .tone-mid .av .fb,.tone-light .av .fb{background:rgba(255,255,255,.55)}
 .tone-mid .sky b,.tone-light .sky b{filter:blur(42px) saturate(1.2);opacity:.4}
 .tone-mid :focus-visible,.tone-light :focus-visible{outline-color:#111827}
+/* On a mid colour the footer is white text on the page itself: the glow
+   behind it stays soft, or a bright patch would wash the text out. */
+.tone-mid .sky i:nth-child(-n+3){filter:none}
+.tone-mid .sky i:nth-child(4){opacity:.3}
+/* On a light colour the footer is black text: the blurred cover behind it
+   stays faint, or a dark patch of the photo would swallow the text. */
+.tone-light .sky b{opacity:.06}
 .is-pale .g{box-shadow:inset 0 1px 1px var(--rim),inset 0 0 0 1px rgba(17,24,39,.08),0 18px 40px -24px rgba(17,24,39,.3)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .tone-mid .g,.tone-light .g{background:rgba(255,255,255,.88)}

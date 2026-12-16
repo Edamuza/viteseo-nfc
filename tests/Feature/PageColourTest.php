@@ -147,7 +147,21 @@ class PageColourTest extends TestCase
         $this->assertSame('photo', $card->fresh()->profile->colorSource());
     }
 
-    public function test_a_new_photo_never_wipes_the_owners_own_colour(): void
+    public function test_a_half_typed_code_does_not_block_a_save_that_matches_the_photo(): void
+    {
+        $card = $this->card();
+        $card->profile->forceFill(['custom_color' => '#4c1d95'])->save();
+        $this->unlock($card);
+
+        $this->save($card, ['color_source' => 'photo', 'custom_color' => '#12', 'headline' => 'Builder'])
+            ->assertSessionHasNoErrors();
+
+        $profile = $card->fresh()->profile;
+        $this->assertSame('Builder', $profile->headline);
+        $this->assertSame('#4c1d95', $profile->custom_color, 'the remembered colour is not overwritten');
+    }
+
+        public function test_a_new_photo_never_wipes_the_owners_own_colour(): void
     {
         Storage::fake('public');
         $card = $this->card();

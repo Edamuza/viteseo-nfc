@@ -151,7 +151,9 @@ class NfcProfileEditController extends Controller
             'cover' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
             'remove_cover' => ['nullable', 'boolean'],
             'color_source' => ['nullable', Rule::in([NfcProfile::SOURCE_PHOTO, NfcProfile::SOURCE_COVER, NfcProfile::SOURCE_CUSTOM])],
-            'custom_color' => ['nullable', 'string', 'regex:'.NfcProfile::HEX_PATTERN, 'required_if:color_source,'.NfcProfile::SOURCE_CUSTOM],
+            // Only checked, and only kept, when it is the colour in use: a
+            // half-typed code must not block a save that matches the photo.
+            'custom_color' => ['exclude_unless:color_source,'.NfcProfile::SOURCE_CUSTOM, 'required', 'string', 'regex:'.NfcProfile::HEX_PATTERN],
             'links' => ['array', 'max:12'],
             'links.*' => ['array'],
             'links.*.title' => ['required', 'string', 'max:120'],
@@ -161,7 +163,7 @@ class NfcProfileEditController extends Controller
             'cta_label.required_with' => 'Give the button some text too.',
             'cta_url.required_with' => 'Say where the button goes too.',
             'custom_color.regex' => 'Pick a colour, or type one like #1f6feb.',
-            'custom_color.required_if' => 'Pick a colour, or type one like #1f6feb.',
+            'custom_color.required' => 'Pick a colour, or type one like #1f6feb.',
         ]);
 
         $newPath = null;

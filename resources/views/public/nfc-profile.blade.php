@@ -194,6 +194,7 @@ h1{font-size:2.3125rem;line-height:1.15;font-weight:700;margin:0;letter-spacing:
 .is-pale .ctabtn:hover,.tone-light .ctabtn:hover{filter:brightness(.95)}
 .is-pale .acct-ico{box-shadow:inset 0 0 0 1px rgba(17,24,39,.16)}
 .is-pale .card{border-color:rgba(17,24,39,.1)}
+.is-pale details.menu>summary{box-shadow:inset 0 0 0 1px rgba(17,24,39,.14),0 2px 10px rgba(0,0,0,.22)}
 .ctabtn:focus-visible,.sharebtn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 /* Contact details, shown rather than hidden behind a verb.
    A "Call" button alone answers only one of the two things a visitor wants:

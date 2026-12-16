@@ -54,7 +54,7 @@
     <div class="pc-hex">
       <label for="custom_color">Colour code</label>
       <input id="custom_color" name="custom_color" type="text" value="{{ $customColor }}" maxlength="7"
-             placeholder="#1f6feb" pattern="#[0-9a-fA-F]{6}" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="#1f6feb" autocomplete="off" autocapitalize="off" spellcheck="false"
              aria-describedby="custom_color-hint"
              @error('custom_color') aria-invalid="true" @enderror>
     </div>
