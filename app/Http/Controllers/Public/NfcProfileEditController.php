@@ -128,6 +128,7 @@ class NfcProfileEditController extends Controller
         }
 
         $data = $request->validate([
+            'theme' => ['nullable', 'string', \Illuminate\Validation\Rule::in(\App\Enums\ProfileTheme::values())],
             'display_name' => ['nullable', 'string', 'max:120'],
             'headline' => ['nullable', 'string', 'max:200'],
             'username' => ['nullable', 'string', 'max:60'],
@@ -188,6 +189,10 @@ class NfcProfileEditController extends Controller
                 }
 
                 $profile->fill([
+                    // An empty or unknown value resolves to the default theme on
+                    // render; store the default explicitly so the column is never
+                    // blank. ProfileTheme::fromValue() is the backstop.
+                    'theme' => \App\Enums\ProfileTheme::fromValue($data['theme'] ?? null)->value,
                     'display_name' => $this->singleLineOrNull($data['display_name'] ?? null),
                     'headline' => $this->singleLineOrNull($data['headline'] ?? null),
                     'username' => $this->singleLineOrNull($data['username'] ?? null),
