@@ -434,7 +434,7 @@ footer{background:var(--ink);color:var(--ink-soft);padding:40px 0}
         <a href="#themes">Themes</a>
         <a href="#setup">Set up a card</a>
       </nav>
-      <div class="fine">Smart NFC &amp; QR business cards. One printed card, a permanent tag, a page you control. Powered by ViteSEO.</div>
+      <div class="fine">Smart NFC &amp; QR business cards. One printed card, a permanent tag, a page you control. Powered by <a href="https://urielpapa.com" target="_blank" rel="noopener" style="color:inherit">urielpapa.com</a>.</div>
     </div>
   </div>
 </footer>

@@ -544,7 +544,7 @@ footer a:hover{text-decoration:underline}
       <a href="#privacy">Privacy Policy</a>
       <a href="{{ route('nfc.manage', $card->public_id) }}">Manage this card</a>
     </nav>
-    <div class="by">Powered by ViteSEO</div>
+    <div class="by">Powered by <a href="https://urielpapa.com" target="_blank" rel="noopener" style="color:inherit">urielpapa.com</a></div>
   </footer>
 
 </div>

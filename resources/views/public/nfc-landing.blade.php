@@ -97,7 +97,7 @@ footer .own + .own{margin-left:16px}
   <footer>
     <a class="own" href="#" data-a2hs>Add to Home Screen</a>
     <a class="own" href="{{ route('nfc.manage', $card->public_id) }}">Card owner? Manage this card</a>
-    <div>Powered by ViteSEO</div>
+    <div>Powered by <a href="https://urielpapa.com" target="_blank" rel="noopener" style="color:inherit">urielpapa.com</a></div>
   </footer>
 </main>
 @include('public.partials.home-screen')
