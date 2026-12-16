@@ -436,14 +436,14 @@ footer a:hover{text-decoration:underline}
               {{-- The number as the owner typed it, selectable: the tel: form
                    is stripped of spaces and is not what anyone writes down. --}}
               <span class="rv">{{ $profile->phone }}</span>
-              <a class="ra" href="tel:{{ $dialable }}">Call</a>
+              <a class="ra" href="tel:{{ $dialable }}" data-t="call">Call</a>
             </div>
           @endif
           @if ($profile->email)
             <div class="reach-row">
               <span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2-8 4.8-8-4.8V6l8 4.8L20 6v2.2z"/></svg></span>
               <span class="rv">{{ $profile->email }}</span>
-              <a class="ra" href="mailto:{{ $profile->email }}">Email</a>
+              <a class="ra" href="mailto:{{ $profile->email }}" data-t="email">Email</a>
             </div>
           @endif
         </div>
@@ -453,7 +453,7 @@ footer a:hover{text-decoration:underline}
       <div class="actions">
         <a class="sharebtn" href="#share" aria-haspopup="dialog" aria-controls="share">Share</a>
         @if ($cta)
-          <a class="ctabtn" href="{{ $cta['href'] }}" rel="noopener noreferrer nofollow ugc" target="_blank">{{ $cta['label'] }}</a>
+          <a class="ctabtn" href="{{ $cta['href'] }}" rel="noopener noreferrer nofollow ugc" target="_blank" data-t="cta">{{ $cta['label'] }}</a>
         @endif
       </div>
     </div>
@@ -491,7 +491,7 @@ footer a:hover{text-decoration:underline}
             </div>
           </div>
         @else
-          <a class="acct acct-go" href="{{ $href }}" rel="noopener noreferrer nofollow ugc" target="_blank">
+          <a class="acct acct-go" href="{{ $href }}" rel="noopener noreferrer nofollow ugc" target="_blank" data-t="link" data-id="{{ $link->id }}">
             @unless ($noLogo)
               <span class="acct-ico"><x-platform-icon :platform="$platform" /></span>
             @endunless
@@ -552,6 +552,12 @@ footer a:hover{text-decoration:underline}
       <span class="ri"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM9 8.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm3.5 8h-7v-.6c0-1.2 1.6-2.2 3.5-2.2s3.5 1 3.5 2.2v.6zM19 15h-4v-1.5h4V15zm0-3h-4v-1.5h4V12zm0-3h-4V7.5h4V9z"/></svg></span>
       <span class="rt">Add to contacts (vCard)</span><span class="rc">&rsaquo;</span>
     </a>
+    @if ($walletUrl ?? null)
+      <a class="modal-row" href="{{ $walletUrl }}" data-wallet>
+        <span class="ri"><svg viewBox="0 0 24 24"><path d="M19 5H5a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3zm1 12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5h16v5zm0-7H4V8a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2zm-4 5h2v-1.5h-2V15z"/></svg></span>
+        <span class="rt">Add to Apple Wallet</span><span class="rc">&rsaquo;</span>
+      </a>
+    @endif
     <div class="linkbar">
       <span class="u">{{ $card->nfcUrl() }}</span>
       <button class="copybtn" type="button" data-copy="{{ $card->nfcUrl() }}">Copy link
@@ -591,7 +597,7 @@ footer a:hover{text-decoration:underline}
           <p class="welcome-copy">{{ $profile->welcome_body }}</p>
         @endif
         @if ($hasWelcomeCta)
-          <a class="welcome-cta" href="{{ $welcomeCtaHref }}" rel="noopener noreferrer nofollow ugc" target="_blank">{{ $profile->welcome_cta_label }}</a>
+          <a class="welcome-cta" href="{{ $welcomeCtaHref }}" rel="noopener noreferrer nofollow ugc" target="_blank" data-t="welcome">{{ $profile->welcome_cta_label }}</a>
         @endif
       </section>
     @endif
@@ -688,5 +694,6 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
   });
 });
 </script>
+@include('public.partials.insights-beacon')
 </body>
 </html>

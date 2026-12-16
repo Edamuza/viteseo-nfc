@@ -63,6 +63,19 @@
     @endforeach
 
     <div class="sect">
+      <h2>Insights</h2>
+      <div class="choice">
+        <a class="choice-go" href="{{ route('nfc.insights', $card->public_id) }}">
+          <span>
+            <span class="ct">See your card's traffic</span>
+            <span class="cd">Views, taps vs scans, devices, and which links people open.</span>
+          </span>
+          <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="sect">
       <h2>Change PIN</h2>
       <form method="POST" action="{{ route('nfc.manage.pin', $card->public_id) }}">
         @csrf

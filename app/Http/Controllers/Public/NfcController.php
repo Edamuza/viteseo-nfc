@@ -10,6 +10,7 @@ use App\Models\SitePage;
 use App\Rules\SafeExternalUrl;
 use App\Rules\SafePhoneNumber;
 use App\Services\CardGenerationService;
+use App\Services\CardInsights;
 use App\Services\CardOwnerGate;
 use App\Services\ContactCard;
 use App\Services\ImageIngest;
@@ -17,6 +18,7 @@ use App\Services\LinkPlatform;
 use App\Services\PublicImageStorage;
 use App\Services\QrCodeService;
 use App\Services\VCardBuilder;
+use App\Services\WalletPass;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -45,7 +47,19 @@ class NfcController extends Controller
         private readonly ImageIngest $images,
         private readonly PublicImageStorage $photos,
         private readonly VCardBuilder $vcards,
+        private readonly CardInsights $insights,
+        private readonly WalletPass $wallet,
     ) {}
+
+    /**
+     * Set by a show* branch when it served the card's real content, as opposed
+     * to a not-ready or setup screen. Only real content counts as a visit in
+     * the owner's Insights.
+     */
+    private bool $served = false;
+
+    /** The one link a single-link card redirected to, counted as its click. */
+    private ?\App\Models\NfcLink $redirectedTo = null;
 
     /**
      * May this request use a setup form? Always for an unconfigured card;
@@ -63,15 +77,33 @@ class NfcController extends Controller
      * The permanent URL never changes; only what it resolves to does. Dispatch
      * is on the card's current NFC mode.
      */
-    public function show(Card $card): Response|RedirectResponse
+    public function show(Request $request, Card $card): Response|RedirectResponse
     {
-        return match ($card->nfcMode()) {
+        // The router keeps one controller instance per route, so these must
+        // start clean on every request or one visit would leak into the next.
+        $this->served = false;
+        $this->redirectedTo = null;
+
+        $response = match ($card->nfcMode()) {
             NfcMode::Links   => $this->showLinks($card),
             NfcMode::Contact => $this->showContact($card),
             NfcMode::Phone   => $this->showPhone($card),
             NfcMode::Email   => $this->showEmail($card),
             NfcMode::Profile => $this->showProfile($card),
         };
+
+        // Recorded after the response is built, and never able to fail it:
+        // CardInsights swallows its own errors.
+        if ($this->served) {
+            $this->insights->view($request, $card);
+
+            if ($this->redirectedTo) {
+                $this->insights->click($request, $card, 'link',
+                    trim((string) $this->redirectedTo->title) ?: 'Link', (string) $this->redirectedTo->url);
+            }
+        }
+
+        return $response;
     }
 
     /**
@@ -86,7 +118,11 @@ class NfcController extends Controller
             return $this->chooseSetup($card);
         }
 
+        $this->served = true;
+
         if ($links->count() === 1) {
+            $this->redirectedTo = $links->first();
+
             return $this->noStore(redirect()->away($links->first()->url, 302));
         }
 
@@ -112,6 +148,8 @@ class NfcController extends Controller
             return $this->notReady($card);
         }
 
+        $this->served = true;
+
         return $this->vcardResponse($contact, 'inline');
     }
 
@@ -120,6 +158,8 @@ class NfcController extends Controller
         if ((string) $card->nfc_phone_number === '') {
             return $this->notReady($card);
         }
+
+        $this->served = true;
 
         return $this->noStore(response()->view('public.nfc-phone', [
             'card'     => $card,
@@ -133,6 +173,8 @@ class NfcController extends Controller
         if ((string) $card->nfc_email_address === '') {
             return $this->notReady($card);
         }
+
+        $this->served = true;
 
         // Built here, not in Blade, so encoding is applied exactly once.
         $query = array_filter([
@@ -164,6 +206,8 @@ class NfcController extends Controller
             return $this->notReady($card);
         }
 
+        $this->served = true;
+
         $shareMailto = 'mailto:?'.http_build_query([
             'subject' => 'View '.$profile->display_name."'s profile",
             'body'    => 'Open the profile: '.$card->nfcUrl(),
@@ -183,6 +227,8 @@ class NfcController extends Controller
             // The same rows Links mode serves as plain buttons, so switching
             // between the two modes loses nothing.
             'links'   => $card->activeNfcLinks()->get(),
+            // Null hides every "Add to Apple Wallet" control on the page.
+            'walletUrl' => $this->wallet->availableFor($card) ? route('nfc.wallet', $card->public_id) : null,
         ]));
     }
 
@@ -526,11 +572,13 @@ class NfcController extends Controller
      * Generated fresh from the database on every request, which is exactly why
      * the physical tag never needs rewriting when details change.
      */
-    public function vcard(Card $card): Response
+    public function vcard(Request $request, Card $card): Response
     {
         $contact = $card->nfcMode() === NfcMode::Contact ? ContactCard::for($card) : null;
 
         abort_if(! $contact, 404);
+
+        $this->insights->contactSave($request, $card);
 
         return $this->vcardResponse($contact, 'attachment');
     }
@@ -557,11 +605,13 @@ class NfcController extends Controller
         ]);
     }
 
-    public function profileVcard(Card $card, VCardBuilder $builder): Response
+    public function profileVcard(Request $request, Card $card, VCardBuilder $builder): Response
     {
         $profile = $card->profile;
 
         abort_if($card->nfcMode() !== NfcMode::Profile || ! $profile || ! $profile->isMeaningful(), 404);
+
+        $this->insights->contactSave($request, $card);
 
         return response($builder->buildProfile($profile, $card->activeNfcLinks()->get()), 200, [
             'Content-Type'           => 'text/vcard; charset=utf-8',

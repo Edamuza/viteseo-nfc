@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Card;
 use App\Rules\SafeExternalUrl;
 use App\Services\CardGenerationService;
+use App\Services\CardInsights;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -17,12 +18,20 @@ use Illuminate\Support\Facades\RateLimiter;
  */
 class QrController extends Controller
 {
-    public function __construct(private readonly CardGenerationService $cards) {}
+    public function __construct(
+        private readonly CardGenerationService $cards,
+        private readonly CardInsights $insights,
+    ) {}
 
     /** GET /q/{public_id} */
-    public function show(Card $card): Response|RedirectResponse
+    public function show(Request $request, Card $card): Response|RedirectResponse
     {
         if ($card->qrIsConfigured()) {
+            // Counted for the owner's Insights. The redirect target is left
+            // exactly as configured; when it is this card's own page, the
+            // session note the scan leaves marks that view as a QR scan.
+            $this->insights->qrScan($request, $card);
+
             // 302, never 301: a permanent redirect would be cached by browsers
             // and intermediaries forever, defeating admin "Reset QR".
             return $this->noStore(redirect()->away($card->qr_destination, 302));

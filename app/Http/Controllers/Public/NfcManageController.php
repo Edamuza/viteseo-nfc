@@ -77,7 +77,14 @@ class NfcManageController extends Controller
 
         $this->gate->unlock($request, $card);
 
-        return $this->noStore(redirect()->route('nfc.manage', $card->public_id));
+        // An owner sent here from Insights goes back to Insights. Read from an
+        // allow-list, never used as a URL, so it cannot become an open redirect.
+        $next = $request->session()->pull(NfcInsightsController::NEXT_KEY.$card->public_id);
+
+        return $this->noStore(redirect()->route(
+            $next === 'insights' ? 'nfc.insights' : 'nfc.manage',
+            $card->public_id,
+        ));
     }
 
     public function changePin(Request $request, Card $card): RedirectResponse

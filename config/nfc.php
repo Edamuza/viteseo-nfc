@@ -14,4 +14,14 @@ return [
     */
     'profile_icon_row' => false,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Insights: the owner's clock
+    |--------------------------------------------------------------------------
+    | Events are stored in UTC like everything else. The Insights page groups
+    | them into days and hours in this time zone, so a morning tap in Manila
+    | lands on that morning rather than on the previous evening.
+    */
+    'insights_timezone' => env('NFC_INSIGHTS_TIMEZONE', 'Asia/Manila'),
+
 ];

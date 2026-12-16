@@ -82,7 +82,7 @@ footer .own:hover{color:var(--text);text-decoration:underline}
   <nav>
     @foreach ($links as $link)
       @php $icon = \App\Services\LinkPlatform::iconFor($link->icon, $link->url); @endphp
-      <a class="link" href="{{ $link->url }}" rel="noopener noreferrer nofollow ugc" target="_blank">
+      <a class="link" href="{{ $link->url }}" rel="noopener noreferrer nofollow ugc" target="_blank" data-t="link" data-id="{{ $link->id }}">
         @if ($icon !== \App\Services\LinkPlatform::NONE)
           <span class="ic" aria-hidden="true"><x-platform-icon :platform="$icon" /></span>
         @endif
@@ -97,5 +97,6 @@ footer .own:hover{color:var(--text);text-decoration:underline}
     <div>Powered by ViteSEO</div>
   </footer>
 </main>
+@include('public.partials.insights-beacon')
 </body>
 </html>

@@ -9,8 +9,10 @@ use App\Http\Controllers\Admin\NfcToolsController;
 use App\Http\Controllers\Admin\SitePageController;
 use App\Http\Controllers\Admin\StickerTemplateController;
 use App\Http\Controllers\Public\NfcController;
+use App\Http\Controllers\Public\NfcInsightsController;
 use App\Http\Controllers\Public\NfcManageController;
 use App\Http\Controllers\Public\NfcProfileEditController;
+use App\Http\Controllers\Public\NfcWalletController;
 use App\Http\Controllers\Public\QrController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +27,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', fn () => response()->view('public.index'))->name('home');
+Route::get('/landing', fn () => response()->view('public.landing'))->name('landing');
 
 // QR - exactly one destination, ever.
 Route::get('/q/{card}',       [QrController::class, 'show'])->name('qr.show');
@@ -68,6 +71,13 @@ Route::patch('/n/{card}/edit', [NfcProfileEditController::class, 'update'])
 // so contact details can change without ever rewriting the physical NFC tag.
 Route::get('/n/{card}/contact.vcf', [NfcController::class, 'vcard'])->name('nfc.vcard');
 Route::get('/n/{card}/profile.vcf', [NfcController::class, 'profileVcard'])->name('nfc.profile.vcard');
+
+// Owner Insights: traffic of this card, behind the same PIN unlock as manage.
+Route::get('/n/{card}/insights', [NfcInsightsController::class, 'show'])->name('nfc.insights');
+// Click beacons from the card page. Throttled per visitor; answers 204 always.
+Route::post('/n/{card}/t', [NfcInsightsController::class, 'track'])->middleware('throttle:60,1')->name('nfc.track');
+// Apple Wallet pass. 404 until config/wallet.php has a signing certificate.
+Route::get('/n/{card}/wallet.pkpass', [NfcWalletController::class, 'download'])->middleware('throttle:20,1')->name('nfc.wallet');
 
 /*
 |--------------------------------------------------------------------------
