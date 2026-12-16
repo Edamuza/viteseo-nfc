@@ -169,7 +169,9 @@ class NfcController extends Controller
             'body'    => 'Open the profile: '.$card->nfcUrl(),
         ], '', '&', PHP_QUERY_RFC3986);
 
-        return $this->noStore(response()->view('public.nfc-profile', [
+        // Both themes take the identical data below; the profile's own theme
+        // decides which view renders it. See App\Enums\ProfileTheme.
+        return $this->noStore(response()->view($profile->theme()->view(), [
             'card'        => $card,
             'profile'     => $profile,
             'cardQrSvg'   => $this->qr->svgForCard($card),

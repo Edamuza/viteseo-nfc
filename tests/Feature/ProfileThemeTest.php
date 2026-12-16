@@ -1,0 +1,106 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\ProfileTheme;
+use App\Models\Card;
+use App\Services\CardGenerationService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * The Liquid Glass theme is a second look over the same Profile data. These
+ * pin the two things that make it safe: a card with no theme (every card that
+ * existed before this feature) keeps the Classic look, and the new look renders
+ * the very same fields.
+ */
+class ProfileThemeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function profileCard(array $profile = ['display_name' => 'Uriel Papa']): Card
+    {
+        $card = app(CardGenerationService::class)->generate(1)->first();
+        $card->forceFill(['nfc_mode' => 'profile'])->save();
+        $card->profile()->save($card->profile()->make($profile));
+
+        return $card->fresh();
+    }
+
+    public function test_a_profile_with_no_stored_theme_falls_back_to_classic(): void
+    {
+        $profile = $this->profileCard()->profile;
+
+        // The column defaults to 'classic', and an empty value would resolve to
+        // it anyway: the default must never be the glass look by accident.
+        $this->assertSame(ProfileTheme::Classic, $profile->theme());
+        $this->assertSame(ProfileTheme::Classic, ProfileTheme::fromValue(''));
+        $this->assertSame(ProfileTheme::Classic, ProfileTheme::fromValue('a-theme-that-was-removed'));
+    }
+
+    public function test_the_classic_theme_renders_the_classic_view(): void
+    {
+        $card = $this->profileCard();
+
+        $this->get('/n/'.$card->public_id)
+            ->assertOk()
+            ->assertViewIs('public.nfc-profile')
+            ->assertSee('Uriel Papa');
+    }
+
+    public function test_the_liquid_glass_theme_renders_its_own_view_with_the_same_data(): void
+    {
+        $card = $this->profileCard([
+            'display_name' => 'Uriel Papa',
+            'headline' => 'Builder and AI Engineer',
+            'theme' => ProfileTheme::LiquidGlass->value,
+        ]);
+
+        $this->get('/n/'.$card->public_id)
+            ->assertOk()
+            ->assertViewIs('public.nfc-profile-liquid-glass')
+            ->assertSee('Uriel Papa')
+            ->assertSee('Builder and AI Engineer')
+            // The frosted panels are the look's signature; a render that lost
+            // the stylesheet would still pass the name assertions above.
+            ->assertSee('backdrop-filter', false);
+    }
+
+    /** Unlock the editor the ordinary way: the card's activation PIN. */
+    private function unlock(Card $card): void
+    {
+        $this->post('/n/'.$card->public_id.'/edit/unlock', [
+            'activation_pin' => '000000',
+            'new_pin' => '222222',
+            'new_pin_confirmation' => '222222',
+        ])->assertSessionHasNoErrors();
+    }
+
+    public function test_an_owner_can_switch_a_profiles_theme_through_the_editor(): void
+    {
+        $card = $this->profileCard();
+
+        $this->unlock($card);
+
+        $this->patch('/n/'.$card->public_id.'/edit', [
+            'display_name' => 'Uriel Papa',
+            'theme' => ProfileTheme::LiquidGlass->value,
+            'links' => [],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(ProfileTheme::LiquidGlass, $card->fresh()->profile->theme());
+    }
+
+    public function test_an_unknown_theme_is_rejected_by_the_editor(): void
+    {
+        $card = $this->profileCard();
+
+        $this->unlock($card);
+
+        $this->patch('/n/'.$card->public_id.'/edit', [
+            'display_name' => 'Uriel Papa',
+            'theme' => 'neon-vapor',
+            'links' => [],
+        ])->assertSessionHasErrors('theme');
+    }
+}

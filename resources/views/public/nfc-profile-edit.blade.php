@@ -94,6 +94,19 @@
           @csrf
           @method('PATCH')
           <div class="editor-grid">
+            {{-- Page style. A theme changes only the look; every field below
+                 feeds whichever style is picked. See App\Enums\ProfileTheme. --}}
+            <div class="wide-field">
+              <label for="theme">Page style</label>
+              <select id="theme" name="theme">
+                @foreach (\App\Enums\ProfileTheme::ordered() as $themeOption)
+                  <option value="{{ $themeOption->value }}"
+                    @selected(old('theme', $profile?->theme()->value ?? \App\Enums\ProfileTheme::DEFAULT->value) === $themeOption->value)>
+                    {{ $themeOption->label() }} — {{ $themeOption->description() }}
+                  </option>
+                @endforeach
+              </select>
+            </div>
             <div>
               <label for="display_name">Your name</label>
               <input id="display_name" name="display_name" type="text" maxlength="120"

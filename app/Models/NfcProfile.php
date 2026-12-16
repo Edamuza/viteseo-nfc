@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ProfileTheme;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,11 +28,24 @@ class NfcProfile extends Model
         'cta_label', 'cta_url',
         'welcome_eyebrow', 'welcome_heading', 'welcome_body',
         'welcome_cta_label', 'welcome_cta_url',
+        'theme',
     ];
 
     public function card(): BelongsTo
     {
         return $this->belongsTo(Card::class);
+    }
+
+    /**
+     * The style this profile renders in, always a valid theme.
+     *
+     * Resolved through ProfileTheme::fromValue() so an empty column, or a theme
+     * retired in a later version, falls back to the default rather than letting
+     * an invalid value reach the view — the read-side backstop brandColor() has.
+     */
+    public function theme(): ProfileTheme
+    {
+        return ProfileTheme::fromValue($this->theme);
     }
 
     /**
