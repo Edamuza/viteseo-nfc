@@ -47,6 +47,14 @@ h1,h2,h3,p{margin:0}
 .sky i:nth-child(1){width:80vmax;height:80vmax;left:-30vmax;top:-26vmax;background:radial-gradient(circle,var(--brand-soft),transparent 62%);filter:brightness(1.7)}
 .sky i:nth-child(2){width:62vmax;height:62vmax;right:-28vmax;top:14vh;background:radial-gradient(circle,var(--brand-soft),transparent 64%);filter:brightness(2.1)}
 .sky i:nth-child(3){width:58vmax;height:58vmax;left:-14vmax;bottom:-30vmax;background:radial-gradient(circle,var(--brand-soft),transparent 60%);filter:brightness(1.5)}
+/* The owner's cover photo, when they uploaded one: shown in a band at the
+   top of the hero, and blurred into the backdrop so the glass picks up its
+   colours the way it picks up the brand colour. */
+.sky b{position:absolute;inset:0;background-position:center;background-size:cover;filter:blur(42px) brightness(.7) saturate(1.2);opacity:.5;transform:scale(1.2)}
+.cover{margin:-26px -22px 0;height:150px;border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;position:relative}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 55%,rgba(0,0,0,.18))}
+.has-cover .av{margin-top:-62px;position:relative}
 .sky i:nth-child(4){width:30vmax;height:30vmax;right:4vw;bottom:10vh;background:radial-gradient(circle,rgba(255,255,255,.3),transparent 66%)}
 
 .wrap{max-width:560px;margin:0 auto;display:grid;gap:16px}
@@ -172,7 +180,7 @@ footer nav a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i>@if ($profile->cover_path)<b style="background-image:url('{{ asset('storage/'.$profile->cover_path) }}')"></b>@endif</div>
 
 <div class="wrap">
 
@@ -188,7 +196,10 @@ footer nav a:hover{color:var(--ink)}
     </details>
   </div>
 
-  <section class="g hero">
+  <section class="g hero {{ $profile->cover_path ? 'has-cover' : '' }}">
+    @if ($profile->cover_path)
+      <div class="cover"><img src="{{ asset('storage/'.$profile->cover_path) }}" alt="" aria-hidden="true"></div>
+    @endif
     <div class="av">
       @if ($profile->avatar_path)
         <img src="{{ asset('storage/'.$profile->avatar_path) }}" alt="{{ $profile->display_name }}">

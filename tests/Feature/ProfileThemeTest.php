@@ -103,4 +103,19 @@ class ProfileThemeTest extends TestCase
             'links' => [],
         ])->assertSessionHasErrors('theme');
     }
+
+    public function test_the_liquid_glass_theme_shows_the_owners_cover_photo(): void
+    {
+        $card = $this->profileCard(['display_name' => 'Uriel Papa', 'theme' => ProfileTheme::LiquidGlass->value]);
+
+        $this->get('/n/'.$card->public_id)->assertOk()->assertDontSee('<div class="cover">', false);
+
+        // Not mass-assignable on purpose: only the upload code sets it.
+        $card->profile->forceFill(['cover_path' => 'profile-covers/abc.jpg'])->save();
+
+        $this->get('/n/'.$card->public_id)
+            ->assertOk()
+            ->assertSee('<div class="cover"><img src="'.asset('storage/profile-covers/abc.jpg').'"', false)
+            ->assertSee('class="g hero has-cover"', false);
+    }
 }
