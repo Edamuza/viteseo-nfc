@@ -368,7 +368,7 @@ class NfcProfileTest extends TestCase
         $this->assertStringContainsString('max-height:calc(100dvh - 48px)', $body);
     }
 
-    public function test_overflow_menu_has_only_edit_and_copy_and_copy_uses_a_live_region_toast(): void
+    public function test_overflow_menu_has_only_manage_and_copy_and_copy_uses_a_live_region_toast(): void
     {
         $card = $this->profileCard();
         $body = $this->get('/n/'.$card->public_id)->assertOk()->getContent();
@@ -376,8 +376,11 @@ class NfcProfileTest extends TestCase
         $this->assertSame(1, preg_match('#<div class="menu-panel">(.*?)</div>#s', $body, $matches));
         $menu = $matches[1];
 
-        $this->assertStringContainsString('href="'.url('/n/'.$card->public_id.'/edit').'"', $menu);
-        $this->assertStringContainsString('Edit your profile', $menu);
+        // Editing lives inside Manage: the menu's one owner entry goes there,
+        // never straight to the editor.
+        $this->assertStringContainsString('href="'.route('nfc.manage', $card->public_id).'"', $menu);
+        $this->assertStringContainsString('Manage card', $menu);
+        $this->assertStringNotContainsString('/n/'.$card->public_id.'/edit', $menu);
         $this->assertStringContainsString('data-copy="'.$card->nfcUrl().'"', $menu);
         $this->assertStringContainsString('Copy link', $menu);
         $this->assertSame(2, preg_match_all('#<(?:a|button)\b#', $menu));
