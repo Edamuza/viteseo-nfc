@@ -1,0 +1,13 @@
+[Unit]
+Description=Deploy the production branch of nfc.viteseo.ph
+Documentation=file:///var/www/nfc.viteseo.ph/deploy/README.md
+Wants=network-online.target
+After=network-online.target mariadb.service php8.4-fpm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nfc-deploy
+TimeoutStartSec=15min
+Nice=10
+# Logs: journalctl -u nfc-deploy
+SyslogIdentifier=nfc-deploy

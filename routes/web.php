@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\NfcToolsController;
 use App\Http\Controllers\Admin\SitePageController;
 use App\Http\Controllers\Admin\StickerTemplateController;
+use App\Http\Controllers\Public\DeployVersionController;
 use App\Http\Controllers\Public\NfcController;
 use App\Http\Controllers\Public\NfcHomeScreenController;
 use App\Http\Controllers\Public\NfcInsightsController;
@@ -28,6 +29,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', fn () => response()->view('public.landing'))->name('home');
+
+// The commit this server runs, for CI to confirm a deploy landed.
+Route::get('/deploy/version', DeployVersionController::class)->name('deploy.version');
 // The landing page was previewed here before it became the home page;
 // links shared during the preview still land on it.
 Route::permanentRedirect('/landing', '/');
