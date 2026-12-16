@@ -26,6 +26,7 @@ class CardInsightsReport
         'qr'     => 'QR scan',
         'link'   => 'Link from another site',
         'wallet' => 'Apple Wallet pass',
+        'home'   => 'Home Screen icon',
     ];
 
     public const DEVICE_LABELS = [

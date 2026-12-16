@@ -7,6 +7,7 @@
 <meta name="color-scheme" content="light">
 @include('partials.exo2')
 <title>{{ $profile->display_name }}</title>
+@include('public.partials.home-screen-head')
 {{-- The brand colour is derived from the avatar and normalised into a dark
      band, so --on-brand can be a fixed light value with no luminance branch.
      brandColor() guarantees a hex value; nothing else may be interpolated
@@ -552,6 +553,10 @@ footer a:hover{text-decoration:underline}
       <span class="ri"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM9 8.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm3.5 8h-7v-.6c0-1.2 1.6-2.2 3.5-2.2s3.5 1 3.5 2.2v.6zM19 15h-4v-1.5h4V15zm0-3h-4v-1.5h4V12zm0-3h-4V7.5h4V9z"/></svg></span>
       <span class="rt">Add to contacts (vCard)</span><span class="rc">&rsaquo;</span>
     </a>
+    <a class="modal-row" href="#" data-a2hs>
+      <span class="ri"><svg viewBox="0 0 24 24"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14zm-6-11h2v3h3v2h-3v3h-2v-3H8v-2h3V8z"/></svg></span>
+      <span class="rt">Add to Home Screen</span><span class="rc">&rsaquo;</span>
+    </a>
     @if ($walletUrl ?? null)
       <a class="modal-row" href="{{ $walletUrl }}" data-wallet>
         <span class="ri"><svg viewBox="0 0 24 24"><path d="M19 5H5a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3zm1 12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5h16v5zm0-7H4V8a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2zm-4 5h2v-1.5h-2V15z"/></svg></span>
@@ -694,6 +699,7 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
   });
 });
 </script>
+@include('public.partials.home-screen')
 @include('public.partials.insights-beacon')
 </body>
 </html>

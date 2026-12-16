@@ -30,6 +30,8 @@ use ZipArchive;
  */
 class WalletPass
 {
+    public function __construct(private readonly CardIcon $icons) {}
+
     public const MIME = 'application/vnd.apple.pkpass';
 
     public function isConfigured(): bool
@@ -211,11 +213,11 @@ class WalletPass
     private function images(array $d): array
     {
         $images = [
-            'icon.png'    => $this->mark(29),
-            'icon@2x.png' => $this->mark(58),
-            'icon@3x.png' => $this->mark(87),
-            'logo.png'    => $this->mark(50),
-            'logo@2x.png' => $this->mark(100),
+            'icon.png'    => $this->icons->mark(29),
+            'icon@2x.png' => $this->icons->mark(58),
+            'icon@3x.png' => $this->icons->mark(87),
+            'logo.png'    => $this->icons->mark(50),
+            'logo@2x.png' => $this->icons->mark(100),
         ];
 
         $disk = Storage::disk('public');
@@ -224,78 +226,12 @@ class WalletPass
             $source = @imagecreatefromstring((string) $disk->get($d['photo']));
 
             if ($source instanceof \GdImage) {
-                $images['thumbnail.png'] = $this->square($source, 90);
-                $images['thumbnail@2x.png'] = $this->square($source, 180);
+                $images['thumbnail.png'] = $this->icons->square($source, 90);
+                $images['thumbnail@2x.png'] = $this->icons->square($source, 180);
             }
         }
 
         return $images;
-    }
-
-    /**
-     * The ViteSEO mark - a teal rounded square with a dark V - drawn at 4x and
-     * scaled down, which is how GD gets clean edges without anti-aliased
-     * primitives.
-     */
-    private function mark(int $size): string
-    {
-        $s = $size * 4;
-        $big = imagecreatetruecolor($s, $s);
-        imagesavealpha($big, true);
-        imagealphablending($big, false);
-        imagefill($big, 0, 0, imagecolorallocatealpha($big, 0, 0, 0, 127));
-        imagealphablending($big, true);
-
-        $teal = imagecolorallocate($big, 0x4f, 0xdb, 0xd7);
-        $ink = imagecolorallocate($big, 0x0a, 0x2e, 0x34);
-        $r = (int) round($s * 0.24);
-
-        imagefilledrectangle($big, $r, 0, $s - $r - 1, $s - 1, $teal);
-        imagefilledrectangle($big, 0, $r, $s - 1, $s - $r - 1, $teal);
-        foreach ([[$r, $r], [$s - $r - 1, $r], [$r, $s - $r - 1], [$s - $r - 1, $s - $r - 1]] as [$cx, $cy]) {
-            imagefilledellipse($big, $cx, $cy, $r * 2, $r * 2, $teal);
-        }
-
-        // The V: two strokes with round ends, from the same geometry as the
-        // SVG mark on the site (M12 13 l8 15 8-15 on a 40-unit square).
-        $u = $s / 40;
-        $w = (int) round(3.4 * $u);
-        $points = [[12 * $u, 13 * $u], [20 * $u, 28 * $u], [28 * $u, 13 * $u]];
-        imagesetthickness($big, $w);
-        imageline($big, (int) $points[0][0], (int) $points[0][1], (int) $points[1][0], (int) $points[1][1], $ink);
-        imageline($big, (int) $points[1][0], (int) $points[1][1], (int) $points[2][0], (int) $points[2][1], $ink);
-        imagesetthickness($big, 1);
-        foreach ($points as [$x, $y]) {
-            imagefilledellipse($big, (int) $x, (int) $y, $w, $w, $ink);
-        }
-
-        $out = imagecreatetruecolor($size, $size);
-        imagesavealpha($out, true);
-        imagealphablending($out, false);
-        imagefill($out, 0, 0, imagecolorallocatealpha($out, 0, 0, 0, 127));
-        imagecopyresampled($out, $big, 0, 0, 0, 0, $size, $size, $s, $s);
-
-        return $this->png($out);
-    }
-
-    /** A centre-cropped square of the photo. */
-    private function square(\GdImage $src, int $size): string
-    {
-        $w = imagesx($src);
-        $h = imagesy($src);
-        $side = min($w, $h);
-        $out = imagecreatetruecolor($size, $size);
-        imagecopyresampled($out, $src, 0, 0, (int) (($w - $side) / 2), (int) (($h - $side) / 2), $size, $size, $side, $side);
-
-        return $this->png($out);
-    }
-
-    private function png(\GdImage $image): string
-    {
-        ob_start();
-        imagepng($image);
-
-        return (string) ob_get_clean();
     }
 
     /** Detached CMS signature of the manifest, DER-encoded, chain included. */

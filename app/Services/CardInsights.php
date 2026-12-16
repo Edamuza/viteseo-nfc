@@ -140,10 +140,11 @@ class CardInsights
      * an NFC tap leaves nothing at all - so "tap" honestly means "tap or a link
      * opened with no referrer".
      */
+    // ?via=home is the start URL of a card saved to a phone's home screen.
     private function source(Request $request, Card $card): string
     {
-        if ($request->query('via') === 'wallet') {
-            return 'wallet';
+        if (in_array($request->query('via'), ['wallet', 'home'], true)) {
+            return (string) $request->query('via');
         }
 
         if ($request->hasSession() && $request->session()->pull(self::VIA_QR.$card->public_id)) {

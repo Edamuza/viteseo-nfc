@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\NfcToolsController;
 use App\Http\Controllers\Admin\SitePageController;
 use App\Http\Controllers\Admin\StickerTemplateController;
 use App\Http\Controllers\Public\NfcController;
+use App\Http\Controllers\Public\NfcHomeScreenController;
 use App\Http\Controllers\Public\NfcInsightsController;
 use App\Http\Controllers\Public\NfcManageController;
 use App\Http\Controllers\Public\NfcProfileEditController;
@@ -78,6 +79,9 @@ Route::get('/n/{card}/insights', [NfcInsightsController::class, 'show'])->name('
 Route::post('/n/{card}/t', [NfcInsightsController::class, 'track'])->middleware('throttle:60,1')->name('nfc.track');
 // Apple Wallet pass. 404 until config/wallet.php has a signing certificate.
 Route::get('/n/{card}/wallet.pkpass', [NfcWalletController::class, 'download'])->middleware('throttle:20,1')->name('nfc.wallet');
+// Save the card to a phone's home screen: free, no Apple or Google account.
+Route::get('/n/{card}/manifest.webmanifest', [NfcHomeScreenController::class, 'manifest'])->name('nfc.manifest');
+Route::get('/n/{card}/icon-{size}.png', [NfcHomeScreenController::class, 'icon'])->whereNumber('size')->name('nfc.icon');
 
 /*
 |--------------------------------------------------------------------------

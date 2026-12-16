@@ -7,6 +7,7 @@
 <meta name="color-scheme" content="light">
 @include('partials.exo2')
 <title>{{ $card->nfc_page_title ?: 'Links' }}</title>
+@include('public.partials.home-screen-head')
 <style>
 /* Minimalist multi-link page. Light-first, mobile-first, no JavaScript. */
 /* The ViteSEO palette, same values as the platform. */
@@ -57,6 +58,7 @@ a.link:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 footer{text-align:center;color:var(--muted);font-size:.8125rem;margin-top:26px}
 footer .own{color:var(--muted);text-decoration:none;display:inline-block;margin-bottom:7px}
 footer .own:hover{color:var(--text);text-decoration:underline}
+footer .own + .own{margin-left:16px}
 @media (prefers-reduced-motion:reduce){a.link{transition:none}}
 </style>
 </head>
@@ -93,10 +95,12 @@ footer .own:hover{color:var(--text);text-decoration:underline}
   </nav>
 
   <footer>
+    <a class="own" href="#" data-a2hs>Add to Home Screen</a>
     <a class="own" href="{{ route('nfc.manage', $card->public_id) }}">Card owner? Manage this card</a>
     <div>Powered by ViteSEO</div>
   </footer>
 </main>
+@include('public.partials.home-screen')
 @include('public.partials.insights-beacon')
 </body>
 </html>
