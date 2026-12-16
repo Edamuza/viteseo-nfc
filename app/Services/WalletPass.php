@@ -190,8 +190,10 @@ class WalletPass
             'organizationName'   => (string) config('wallet.organization'),
             'description'        => $d['name'].' - digital business card',
             'logoText'           => (string) config('wallet.organization'),
-            'foregroundColor'    => 'rgb(255, 255, 255)',
-            'labelColor'         => 'rgb(186, 230, 226)',
+            // Light text on every photo colour; dark on a light colour the
+            // owner picked, the same switch the page itself makes.
+            'foregroundColor'    => NfcProfile::toneFor($d['color'])['tone'] === 'light' ? 'rgb(10, 10, 10)' : 'rgb(255, 255, 255)',
+            'labelColor'         => NfcProfile::toneFor($d['color'])['tone'] === 'light' ? 'rgb(55, 65, 81)' : 'rgb(186, 230, 226)',
             'backgroundColor'    => $this->rgb($d['color']),
             'sharingProhibited'  => false,
             'generic'            => array_filter([

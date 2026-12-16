@@ -239,6 +239,11 @@ code{background:#f9fafb;border:1px solid var(--line);padding:2px 7px;border-radi
 /* A real cover photo is its own subject, so the preview shows it clean instead
    of blurred, exactly as the live page will. */
 .pv-cover-photo{filter:none;opacity:1;height:auto;aspect-ratio:4/1}
+/* A profile preview painted in the page colour the owner chose. */
+.pv-screen.pv-paged{background:var(--pv-page);transition:background-color .2s ease}
+.pv-paged .pv-name{color:var(--pv-ink)}
+.pv-paged .pv-sub{color:var(--pv-ink-dim)}
+.pv-paged .pv-ava{border-color:rgba(255,255,255,.5)}
 
 /* ---------- Details screen: form beside its live preview ---------- */
 .setup{display:grid;gap:14px}

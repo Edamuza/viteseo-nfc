@@ -197,10 +197,17 @@ class CardProfileController extends Controller
                     'phone', 'email', 'cta_label', 'cta_url',
                     'welcome_eyebrow', 'welcome_heading', 'welcome_body',
                     'welcome_cta_label', 'welcome_cta_url', 'avatar_path', 'cover_path', 'brand_color',
+                    'color_source', 'custom_color', 'cover_color',
                 ]);
+                $guarded = ['avatar_path', 'cover_path', 'brand_color', 'color_source', 'custom_color', 'cover_color'];
                 $profile = $lockedCard->profile()->first() ?: $lockedCard->profile()->make();
-                $profile->fill(Arr::except($profileData, ['avatar_path', 'cover_path', 'brand_color']));
-                $profile->forceFill(Arr::only($profileData, ['avatar_path', 'cover_path', 'brand_color']));
+                $profile->fill(Arr::except($profileData, $guarded));
+                // A snapshot from before page colours lacks the three colour
+                // keys; null restores exactly the photo-coloured page it had.
+                $profile->forceFill(array_merge(
+                    ['color_source' => null, 'custom_color' => null, 'cover_color' => null],
+                    Arr::only($profileData, $guarded),
+                ));
 
                 if ($profile->exists) {
                     $profile->save();

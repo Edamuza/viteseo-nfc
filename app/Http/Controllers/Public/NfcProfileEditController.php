@@ -6,6 +6,7 @@ use App\Enums\NfcMode;
 use App\Exceptions\UnreadableImageException;
 use App\Http\Controllers\Controller;
 use App\Models\Card;
+use App\Models\NfcProfile;
 use App\Rules\SafeExternalUrl;
 use App\Rules\SafePhoneNumber;
 use App\Services\CardGenerationService;
@@ -19,6 +20,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class NfcProfileEditController extends Controller
@@ -45,6 +48,11 @@ class NfcProfileEditController extends Controller
             'profile' => $card->profile,
             'links' => $unlocked ? $card->activeNfcLinks()->get() : collect(),
             'unlocked' => $unlocked,
+            // A cover uploaded before covers carried a colour: worked out here
+            // for the picker's swatch, and stored the first time it is chosen.
+            'coverColor' => $unlocked && $card->profile?->cover_path
+                ? ($card->profile->coverColor() ?? $this->colorOfStoredImage($card->profile->cover_path))
+                : null,
         ]));
     }
 
@@ -142,6 +150,8 @@ class NfcProfileEditController extends Controller
             'remove_avatar' => ['nullable', 'boolean'],
             'cover' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
             'remove_cover' => ['nullable', 'boolean'],
+            'color_source' => ['nullable', Rule::in([NfcProfile::SOURCE_PHOTO, NfcProfile::SOURCE_COVER, NfcProfile::SOURCE_CUSTOM])],
+            'custom_color' => ['nullable', 'string', 'regex:'.NfcProfile::HEX_PATTERN, 'required_if:color_source,'.NfcProfile::SOURCE_CUSTOM],
             'links' => ['array', 'max:12'],
             'links.*' => ['array'],
             'links.*.title' => ['required', 'string', 'max:120'],
@@ -150,6 +160,8 @@ class NfcProfileEditController extends Controller
         ], [
             'cta_label.required_with' => 'Give the button some text too.',
             'cta_url.required_with' => 'Say where the button goes too.',
+            'custom_color.regex' => 'Pick a colour, or type one like #1f6feb.',
+            'custom_color.required_if' => 'Pick a colour, or type one like #1f6feb.',
         ]);
 
         $newPath = null;
@@ -172,11 +184,18 @@ class NfcProfileEditController extends Controller
             $newPath = $stored['path'];
         }
 
-        $newCoverPath = null;
+        $newCover = null;
 
         if ($cover = $request->file('cover')) {
             try {
-                $newCoverPath = $this->images->store($cover, 'profile-covers', 1600);
+                // The colour is read while the image is already decoded, as for
+                // the profile photo, so "match my cover" costs no second pass.
+                $newCover = $this->images->storeWithInspection(
+                    $cover,
+                    'profile-covers',
+                    1600,
+                    fn (\GdImage $image): string => $this->colors->extract($image)
+                );
             } catch (UnreadableImageException $exception) {
                 return $this->noStore(back()
                     ->withErrors(['cover' => $exception->getMessage()])
@@ -185,7 +204,7 @@ class NfcProfileEditController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($request, $card, $data, $stored, $newCoverPath): void {
+            DB::transaction(function () use ($request, $card, $data, $stored, $newCover): void {
                 $lockedCard = Card::query()->whereKey($card->id)->lockForUpdate()->firstOrFail();
                 $this->guardProfileMode($request, $lockedCard);
                 $lockedCard->load(['profile', 'nfcLinks']);
@@ -202,11 +221,16 @@ class NfcProfileEditController extends Controller
                     $profile->forceFill(['avatar_path' => null, 'brand_color' => null]);
                 }
 
-                if ($newCoverPath !== null) {
-                    $profile->forceFill(['cover_path' => $newCoverPath]);
+                if ($newCover !== null) {
+                    $profile->forceFill([
+                        'cover_path' => $newCover['path'],
+                        'cover_color' => NfcProfile::hexOrNull($newCover['inspection']),
+                    ]);
                 } elseif ((bool) ($data['remove_cover'] ?? false)) {
-                    $profile->forceFill(['cover_path' => null]);
+                    $profile->forceFill(['cover_path' => null, 'cover_color' => null]);
                 }
+
+                $this->applyPageColor($profile, $data);
 
                 $profile->fill([
                     // An empty or unknown value resolves to the default theme on
@@ -262,8 +286,8 @@ class NfcProfileEditController extends Controller
                 $this->photos->forget($newPath, $card);
             }
 
-            if ($newCoverPath !== null) {
-                $this->photos->forget($newCoverPath, $card);
+            if ($newCover !== null) {
+                $this->photos->forget($newCover['path'], $card);
             }
 
             throw $exception;
@@ -290,6 +314,53 @@ class NfcProfileEditController extends Controller
                 && ! $this->gate->isUnlocked($request, $card),
             404
         );
+    }
+
+    /**
+     * Where the page colour comes from, as the owner chose it.
+     *
+     * Absent fields change nothing, so a form without the colour picker keeps
+     * the card's colour as it is. The custom colour is remembered even while
+     * another source is used, so switching back restores it. "Match my cover"
+     * with no cover left falls back to the photo. A cover uploaded before
+     * covers carried a colour gets one the first time it is chosen.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function applyPageColor(NfcProfile $profile, array $data): void
+    {
+        if (($custom = NfcProfile::hexOrNull($data['custom_color'] ?? null)) !== null) {
+            $profile->forceFill(['custom_color' => $custom]);
+        }
+
+        $source = $data['color_source'] ?? null;
+
+        if ($source === null) {
+            return;
+        }
+
+        if ($source === NfcProfile::SOURCE_COVER && ! $profile->cover_path) {
+            $source = NfcProfile::SOURCE_PHOTO;
+        }
+
+        if ($source === NfcProfile::SOURCE_COVER && $profile->coverColor() === null) {
+            $profile->forceFill(['cover_color' => $this->colorOfStoredImage((string) $profile->cover_path)]);
+        }
+
+        $profile->forceFill(['color_source' => $source]);
+    }
+
+    /** The dominant colour of an image already on the public disk, if it reads. */
+    private function colorOfStoredImage(string $path): ?string
+    {
+        try {
+            $raw = Storage::disk('public')->get($path);
+            $image = is_string($raw) && $raw !== '' ? @imagecreatefromstring($raw) : false;
+
+            return $image instanceof \GdImage ? NfcProfile::hexOrNull($this->colors->extract($image)) : null;
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     private function isUnlocked(Request $request, Card $card): bool
@@ -325,6 +396,9 @@ class NfcProfileEditController extends Controller
                 'avatar_path' => $profile->avatar_path,
                 'cover_path' => $profile->cover_path,
                 'brand_color' => $profile->brand_color,
+                'color_source' => $profile->color_source,
+                'custom_color' => $profile->custom_color,
+                'cover_color' => $profile->cover_color,
             ],
             'links' => $card->nfcLinks
                 ->sortBy([['sort_order', 'asc'], ['id', 'asc']])

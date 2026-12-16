@@ -193,7 +193,10 @@ class QrCodeService
         $initials = $profile->initials();
         $initials = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $initials) ?: '';
         $initials = substr((string) preg_replace('/[^A-Za-z0-9]/', '', $initials), 0, 2) ?: '?';
-        $white = imagecolorallocate($tile, 255, 255, 255);
+        // The initials take the ink the page itself uses on this colour:
+        // white on every photo colour, black on a light colour the owner picked.
+        $light = $profile->brandTone()['tone'] === 'light';
+        $white = $light ? imagecolorallocate($tile, 10, 10, 10) : imagecolorallocate($tile, 255, 255, 255);
         $font = 5;
         $sourceWidth = imagefontwidth($font) * strlen($initials);
         $sourceHeight = imagefontheight($font);

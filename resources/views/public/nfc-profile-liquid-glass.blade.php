@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="tone-{{ $profile->brandTone()['tone'] }}{{ $profile->brandTone()['pale'] ? ' is-pale' : '' }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,9 +10,14 @@
 @include('public.partials.home-screen-head')
 {{-- Liquid Glass theme. Same data as the classic profile view (card, profile,
      links, sitePages, cardQrSvg, shareMailto); only the look differs. The
-     owner's --brand, derived from their photo, is the soft light the frosted
-     panels sit on, so every card keeps its own colour. brandColor() guarantees
-     a hex value; nothing else may be interpolated into this attribute. --}}
+     owner's --brand - from their photo or cover, or picked by them - is the
+     soft light the frosted panels sit on, so every card keeps its own colour.
+     On a deep colour (every photo colour) the glass is dark and the text
+     light, exactly as always; on a lighter colour the owner picked, the glass
+     turns bright and its text dark (the tone-mid / tone-light rules below).
+     brandColor() and brandTone() return only server-made hex or rgba()
+     values; nothing else may be interpolated here. --}}
+@php $tone = $profile->brandTone(); @endphp
 <style>
 :root{
   --brand:{{ $profile->brandColor() }};
@@ -27,6 +32,21 @@
   --card-soft:#374151;
   --card-line:#e5e7ea;
   --radius:26px;
+  /* Text that sits on the colour itself, outside any panel: the footer. */
+  --sky-ink:{{ $tone['tone'] === 'deep' ? '#f4f7f6' : $tone['ink'] }};
+  --sky-ink-dim:{{ $tone['tone'] === 'deep' ? '#c7d2ce' : $tone['inkDim'] }};
+}
+/* Light glass, for a page colour too light for white text to read on frosted
+   white. Panels grow more opaque and every ink inside them turns dark. */
+:root.tone-mid,:root.tone-light{
+  --glass:rgba(255,255,255,.52);
+  --glass2:rgba(255,255,255,.68);
+  --rim:rgba(255,255,255,.95);
+  --line:rgba(17,24,39,.12);
+  --ink:#111827;
+  /* Darker than a usual grey: bright glass over a saturated colour (pure
+     red turns the panel pink) still has to carry it at 4.5:1. */
+  --ink-dim:#1f2937;
 }
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -132,9 +152,9 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.08;letter-spacing:-.02em;font-we
 .adv-trigger{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);background:var(--glass);box-shadow:inset 0 1px 1px var(--rim)}
 footer{text-align:center;padding-top:6px}
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-bottom:8px}
-footer nav a{font-size:13px;color:var(--ink-dim);text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
-footer nav a:hover{color:var(--ink)}
-.by{font-size:12px;color:var(--ink-dim)}
+footer nav a{font-size:13px;color:var(--sky-ink-dim);text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+footer nav a:hover{color:var(--sky-ink)}
+.by{font-size:12px;color:var(--sky-ink-dim)}
 
 /* Modals, opened by :target like the rest of the platform */
 .modal{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:16px;
@@ -173,6 +193,19 @@ footer nav a:hover{color:var(--ink)}
 .kv .k{color:var(--card-soft)}
 .kv .v{font-weight:500;text-align:right;overflow-wrap:anywhere}
 .prose p{margin:0 0 10px;color:var(--card-soft);line-height:1.6}
+
+/* Light glass: deeper shadows read as smudges on a pale page, and white
+   buttons on bright glass lose their edge, so they turn ink-dark. */
+.tone-mid .g,.tone-light .g{box-shadow:inset 0 1px 1px var(--rim),inset 0 -1px 1px rgba(255,255,255,.35),0 18px 40px -24px rgba(17,24,39,.35)}
+.tone-mid .menu-panel,.tone-light .menu-panel{background:rgba(255,255,255,.9);box-shadow:inset 0 1px 1px #fff,0 18px 40px -16px rgba(17,24,39,.35)}
+.tone-mid .ctabtn,.tone-light .ctabtn,.tone-mid .reach-row .ra,.tone-light .reach-row .ra{background:#111827;color:#fff}
+.tone-mid .av .fb,.tone-light .av .fb{background:rgba(255,255,255,.55)}
+.tone-mid .sky b,.tone-light .sky b{filter:blur(42px) saturate(1.2);opacity:.4}
+.tone-mid :focus-visible,.tone-light :focus-visible{outline-color:#111827}
+.is-pale .g{box-shadow:inset 0 1px 1px var(--rim),inset 0 0 0 1px rgba(17,24,39,.08),0 18px 40px -24px rgba(17,24,39,.3)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .tone-mid .g,.tone-light .g{background:rgba(255,255,255,.88)}
+}
 
 .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);z-index:60;
   display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--card-ink);

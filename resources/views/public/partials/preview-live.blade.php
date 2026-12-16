@@ -262,6 +262,15 @@
       }
     });
 
+    // The profile's page colour, from the colour picker when the form has one.
+    var page = kind === 'profile' && window.vsPageColour ? window.vsPageColour() : null;
+    screen.classList.toggle('pv-paged', !! page);
+    if (page) {
+      screen.style.setProperty('--pv-page', page.bg);
+      screen.style.setProperty('--pv-ink', page.ink);
+      screen.style.setProperty('--pv-ink-dim', page.inkDim);
+    }
+
     var cover = coverUrl || shown;
     screen.querySelectorAll('.pv-cover').forEach(function (node) {
       node.style.backgroundImage = cover ? 'url("' + cover.replace(/["\\]/g, '') + '")' : '';

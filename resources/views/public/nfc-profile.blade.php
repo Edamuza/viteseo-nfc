@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="tone-{{ $profile->brandTone()['tone'] }}{{ $profile->brandTone()['pale'] ? ' is-pale' : '' }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,22 +8,23 @@
 @include('partials.exo2')
 <title>{{ $profile->display_name }}</title>
 @include('public.partials.home-screen-head')
-{{-- The brand colour is derived from the avatar and normalised into a dark
-     band, so --on-brand can be a fixed light value with no luminance branch.
-     brandColor() guarantees a hex value; nothing else may be interpolated
-     into this attribute. --}}
+{{-- The page colour is the owner's choice: taken from their photo or cover
+     (always deep), or picked by them (anything). brandTone() says which ink
+     reads on it, so photo colours keep exactly the light inks they always
+     had. brandColor() and brandTone() return only hex or rgba() values
+     generated server-side; nothing else may be interpolated here. --}}
+@php $tone = $profile->brandTone(); @endphp
 <style>
 :root{
   --brand:{{ $profile->brandColor() }};
   --brand-soft:{{ $profile->brandColorSoftRgba() }};
   /* Text that sits ON the brand colour: the footer nav and the byline on the
      page behind the cards, and the owner's button beside Share, which is
-     painted in --brand itself. DominantColor keeps every derived --brand
-     dark, which is why a fixed light value reads on all of them. The Share
-     control is not one of them - it uses var(--text), because it sits inside
-     a white card unpainted. */
-  --on-brand:#e8f1ec;
-  --on-brand-dim:#a9c2b6;
+     painted in --brand itself: light on a deep colour, black on a light one
+     (see NfcProfile::toneFor()). The Share control is not one of them - it
+     uses var(--text), because it sits inside a white card unpainted. */
+  --on-brand:{{ $tone['ink'] }};
+  --on-brand-dim:{{ $tone['inkDim'] }};
   /* Neutrals from the ViteSEO palette; --brand above stays per-card,
      taken from the owner's own photo. */
   --card:#ffffff;
@@ -130,7 +131,7 @@ details.menu>summary::-webkit-details-marker{display:none}
 .face.back svg{width:100%;height:100%;display:block}
 .avatar-fallback{
   width:100%;height:100%;display:grid;place-items:center;
-  font-weight:640;font-size:2.1rem;color:#fff;background:var(--brand);
+  font-weight:640;font-size:2.1rem;color:var(--on-brand);background:var(--brand);
 }
 .avatar-slot.on .flip{transform:scale(1.36)}
 .avatar-slot.on .flip-in{transform:rotateY(180deg)}
@@ -187,6 +188,12 @@ h1{font-size:2.3125rem;line-height:1.15;font-weight:700;margin:0;letter-spacing:
   font-weight:600;font-size:1rem;line-height:1.25;overflow-wrap:anywhere;
 }
 .ctabtn:hover{filter:brightness(1.18)}
+/* A colour nearly as light as the white card - white, cream, pale grey -
+   would leave the button and the marks with no edge; they get a hairline. */
+.is-pale .ctabtn{border-color:rgba(17,24,39,.2)}
+.is-pale .ctabtn:hover,.tone-light .ctabtn:hover{filter:brightness(.95)}
+.is-pale .acct-ico{box-shadow:inset 0 0 0 1px rgba(17,24,39,.16)}
+.is-pale .card{border-color:rgba(17,24,39,.1)}
 .ctabtn:focus-visible,.sharebtn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 /* Contact details, shown rather than hidden behind a verb.
    A "Call" button alone answers only one of the two things a visitor wants:

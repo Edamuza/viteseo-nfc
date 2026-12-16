@@ -135,6 +135,12 @@
                 </label>
               @endforeach
             </div>
+            @include('public.partials.page-colour', [
+              'photoColor'  => $profile?->photoColor() ?? \App\Models\NfcProfile::DEFAULT_BRAND_COLOR,
+              'coverColor'  => $coverColor ?? null,
+              'colorSource' => old('color_source', $profile?->colorSource() ?? \App\Models\NfcProfile::SOURCE_PHOTO),
+              'customColor' => \App\Models\NfcProfile::hexOrNull(old('custom_color', $profile?->customColor())) ?? '',
+            ])
           </section>
           <section class="form-section">
             <h2>About you</h2>
