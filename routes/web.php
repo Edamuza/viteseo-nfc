@@ -27,8 +27,10 @@ use Illuminate\Support\Facades\Route;
 | guessed id yields a plain 404.
 */
 
-Route::get('/', fn () => response()->view('public.index'))->name('home');
-Route::get('/landing', fn () => response()->view('public.landing'))->name('landing');
+Route::get('/', fn () => response()->view('public.landing'))->name('home');
+// The landing page was previewed here before it became the home page;
+// links shared during the preview still land on it.
+Route::permanentRedirect('/landing', '/');
 
 // QR - exactly one destination, ever.
 Route::get('/q/{card}',       [QrController::class, 'show'])->name('qr.show');
