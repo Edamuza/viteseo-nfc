@@ -344,7 +344,7 @@ class NfcController extends Controller
             return $response;
         }
 
-        $this->personalizeIfProvided($card, $data);
+        $this->personalizeIfProvided($request, $card, $data);
         $this->gate->unlock($request, $card);
 
         return redirect()->route('nfc.setup', [$card->public_id, $mode]);
@@ -388,7 +388,7 @@ class NfcController extends Controller
             'nfc_configured_at' => now(),
         ])->save();
 
-        $this->personalizeIfProvided($card, $data);
+        $this->personalizeIfProvided($request, $card, $data);
 
         return redirect()->route('nfc.done', $card->public_id);
     }
@@ -484,7 +484,7 @@ class NfcController extends Controller
             $this->photos->forget($oldPath, $card);
         }
 
-        $this->personalizeIfProvided($card, $data);
+        $this->personalizeIfProvided($request, $card, $data);
 
         return redirect()->route('nfc.done', $card->public_id);
     }
@@ -547,10 +547,16 @@ class NfcController extends Controller
     }
 
     /** @param  array<string, mixed>  $data */
-    private function personalizeIfProvided(Card $card, array $data): void
+    private function personalizeIfProvided(Request $request, Card $card, array $data): void
     {
         if (isset($data['new_pin'])) {
+            // A new PIN locks every unlocked phone (see CardOwnerGate). This
+            // phone just proved the PIN, so it stays unlocked if it already was.
+            $wasUnlocked = $this->gate->isUnlocked($request, $card);
             $this->cards->personalizePin($card, $data['new_pin']);
+            if ($wasUnlocked) {
+                $this->gate->unlock($request, $card);
+            }
         }
     }
 
@@ -687,7 +693,7 @@ class NfcController extends Controller
             ])->save();
         });
 
-        $this->personalizeIfProvided($card, $data);
+        $this->personalizeIfProvided($request, $card, $data);
 
         return redirect()->route('nfc.done', $card->public_id);
     }

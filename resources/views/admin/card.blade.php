@@ -562,7 +562,24 @@
       @csrf @method('DELETE')
       <button class="btn btn-d" type="submit">Reset entire card</button>
     </form>
+    {{-- Factory reset for re-issuing: CardResetService::makeBrandNew(). --}}
+    @php
+      $brandNewWarning = $card->isOwnerAdded()
+        ? "Delete {$card->card_number}?\n\nThis card was added by its owner, not printed by you, so making it brand new deletes it completely: its page, links, photos and visit history.\n\nThis cannot be undone."
+        : "Make {$card->card_number} brand new?\n\nCLEARED: everything Reset entire card clears, plus the owner's personal PIN, the card name, the owner's sign-in record and all visit history. Any phone still unlocked is locked out.\nKEPT: card number, public ID and both permanent URLs, so the printed card still works. The PIN goes back to ".\App\Services\CardGenerationService::UNIVERSAL_PIN.".\n\nThis cannot be undone.";
+    @endphp
+    <form method="POST" action="{{ route('admin.cards.brand-new', $card->public_id) }}"
+          onsubmit="return confirm({{ \Illuminate\Support\Js::from($brandNewWarning) }})">
+      @csrf
+      <button class="btn btn-d" type="submit">{{ $card->isOwnerAdded() ? 'Delete card' : 'Make brand new' }}</button>
+    </form>
   </div>
+  <p class="small" style="margin:14px 0 0;color:var(--text-soft)">
+    <strong>Make brand new</strong> gets a printed card ready for a new owner: it does everything
+    Reset entire card does, puts the PIN back to <code>{{ \App\Services\CardGenerationService::UNIVERSAL_PIN }}</code>,
+    and removes the card name, the owner's sign-in record and all visit history.
+    A card its owner added themselves is deleted instead.
+  </p>
 </div>
 @endif
 

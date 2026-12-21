@@ -118,6 +118,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/cards/generate', [DashboardController::class, 'generate'])->name('cards.generate');
+        Route::post('/cards/make-brand-new', [DashboardController::class, 'makeBrandNew'])->name('cards.brand-new.bulk');
 
         Route::get('/users', [UsersController::class, 'index'])->name('users');
         Route::get('/nfc-tools', [NfcToolsController::class, 'index'])->name('nfc-tools');
@@ -174,6 +175,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('/pin/reset',  [CardController::class, 'resetPin'])->name('pin.reset');
 
             Route::delete('/reset', [CardController::class, 'resetCard'])->name('reset');
+            Route::post('/make-brand-new', [CardController::class, 'makeBrandNew'])->name('brand-new');
         });
     });
 });

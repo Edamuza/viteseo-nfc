@@ -141,9 +141,22 @@
     </form>
   </div>
 
+  {{-- Bulk factory reset. The checkboxes in the table join this form through
+       their form="" attribute, so the table markup stays one table. --}}
+  <form method="POST" action="{{ route('admin.cards.brand-new.bulk') }}" id="bulk-reset" class="bulkbar" hidden
+        onsubmit="return confirm('Make the ticked cards brand new?\n\nPrinted cards lose everything except their card number and URLs, and go back to PIN {{ \App\Services\CardGenerationService::UNIVERSAL_PIN }}. Owner-added cards are deleted.\n\nThis cannot be undone.')">
+    @csrf
+    <strong><span id="bulk-count">0</span> selected</strong>
+    <label class="small" for="bulk-confirm">Type <code>RESET</code> to confirm</label>
+    <input id="bulk-confirm" name="confirm" autocomplete="off" required pattern="RESET" style="width:110px">
+    <button class="btn btn-sm btn-d" type="submit">Make brand new</button>
+    <button class="btn btn-sm btn-ghost" type="button" id="bulk-clear">Clear selection</button>
+  </form>
+
   <div class="tablewrap">
   <table>
     <thead><tr>
+      <th class="pick"><input type="checkbox" id="bulk-all" aria-label="Select every card on this page"></th>
       <th>Card Number</th><th>Public ID</th><th>QR Status</th><th>NFC Status</th>
       <th>NFC Links</th><th>Created</th><th></th>
     </tr></thead>
@@ -157,6 +170,8 @@
         $qrOn     = $card->qrIsConfigured();
       @endphp
       <tr>
+        <td class="pick"><input type="checkbox" name="cards[]" value="{{ $card->public_id }}" form="bulk-reset"
+               class="bulk-pick" aria-label="Select {{ $card->card_number }}"></td>
         <td data-label="Card Number">
           <strong>{{ $card->card_number }}</strong>
           <span class="badge b-off">{{ $card->isOwnerAdded() ? 'Owner-added' : 'Issued' }}</span>
@@ -186,7 +201,7 @@
         <td><a class="btn btn-sm" href="{{ route('admin.cards.show', $card->public_id) }}">View</a></td>
       </tr>
     @empty
-      <tr><td colspan="7" class="muted" style="padding:28px;text-align:center">No cards match that search or filter.</td></tr>
+      <tr><td colspan="8" class="muted" style="padding:28px;text-align:center">No cards match that search or filter.</td></tr>
     @endforelse
     </tbody>
   </table>
@@ -194,4 +209,32 @@
 
   <div class="pager">{{ $cards->links() }}</div>
 </div>
+
+<style>
+.pick{width:36px}
+.pick input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;margin-bottom:12px;
+  border:1px solid var(--warn-line);background:var(--warn-soft);border-radius:8px}
+.bulkbar[hidden]{display:none}
+@media (max-width:760px){td.pick{display:block}}
+</style>
+
+<script>
+(function () {
+  var form = document.getElementById('bulk-reset');
+  var all = document.getElementById('bulk-all');
+  var picks = Array.prototype.slice.call(document.querySelectorAll('.bulk-pick'));
+  function sync() {
+    var n = picks.filter(function (p) { return p.checked; }).length;
+    document.getElementById('bulk-count').textContent = n;
+    form.hidden = n === 0;
+    all.checked = n > 0 && n === picks.length;
+    all.indeterminate = n > 0 && n < picks.length;
+  }
+  picks.forEach(function (p) { p.addEventListener('change', sync); });
+  all.addEventListener('change', function () { picks.forEach(function (p) { p.checked = all.checked; }); sync(); });
+  document.getElementById('bulk-clear').addEventListener('click', function () { picks.forEach(function (p) { p.checked = false; }); sync(); });
+  sync();
+})();
+</script>
 @endsection

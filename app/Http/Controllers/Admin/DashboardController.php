@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Card;
 use App\Models\StickerTemplate;
 use App\Services\CardGenerationService;
+use App\Services\CardResetService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -124,6 +125,40 @@ class DashboardController extends Controller
             'status',
             'Generated '.$created->count().' card(s): '.$created->first()->card_number.' - '.$created->last()->card_number
         );
+    }
+
+    /** Most cards one bulk "make brand new" may touch. */
+    public const MAX_BULK_RESET = 100;
+
+    /**
+     * POST /admin/cards/make-brand-new
+     * The same factory reset as the card page's button, for many cards. The
+     * admin must type RESET: a checkbox slip should not wipe live customers.
+     */
+    public function makeBrandNew(Request $request, CardResetService $reset): RedirectResponse
+    {
+        $data = $request->validate([
+            'cards'   => ['required', 'array', 'min:1', 'max:'.self::MAX_BULK_RESET],
+            'cards.*' => ['required', 'string', 'max:32'],
+            'confirm' => ['required', 'in:RESET'],
+        ], [
+            'cards.required' => 'Tick at least one card first.',
+            'cards.max'      => 'You can make at most '.self::MAX_BULK_RESET.' cards brand new at once.',
+            'confirm.*'      => 'Type RESET in capitals to confirm.',
+        ]);
+
+        $cards = Card::query()->whereIn('public_id', array_unique($data['cards']))->get();
+        $madeNew = $deleted = 0;
+        foreach ($cards as $card) {
+            $reset->makeBrandNew($card) ? $deleted++ : $madeNew++;
+        }
+
+        $message = $madeNew.' '.str('card')->plural($madeNew).' made brand new';
+        if ($deleted > 0) {
+            $message .= ', '.$deleted.' owner-added '.str('card')->plural($deleted).' deleted';
+        }
+
+        return redirect()->route('admin.dashboard')->with('status', $message.'.');
     }
 
     /** @return array<string,int> */

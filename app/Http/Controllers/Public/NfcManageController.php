@@ -172,6 +172,8 @@ class NfcManageController extends Controller
         );
 
         $this->cards->personalizePin($card, $data['new_pin']);
+        // The new PIN locks out every other phone; keep this one unlocked.
+        $this->gate->unlock($request, $card);
 
         return $this->noStore(back()->with('status', 'Your card PIN has been changed.'));
     }

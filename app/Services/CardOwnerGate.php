@@ -24,7 +24,7 @@ class CardOwnerGate
 
     public function unlock(Request $request, Card $card): void
     {
-        $request->session()->put($this->sessionKey($card), now()->timestamp);
+        $request->session()->put($this->sessionKey($card), $this->sessionValue($card));
 
         // For the admin Users page: when did this owner last sign in? A raw
         // update, not a model save, so the card's updated_at stays a record
@@ -40,15 +40,44 @@ class CardOwnerGate
     public function isUnlocked(Request $request, Card $card): bool
     {
         $key = $this->sessionKey($card);
-        $timestamp = (int) $request->session()->get($key, 0);
+        [$timestamp, $fingerprint] = array_pad(explode('|', (string) $request->session()->get($key, ''), 2), 2, '');
+        $timestamp = (int) $timestamp;
 
-        if ($timestamp < now()->timestamp - self::UNLOCK_SECONDS) {
+        // An unlock is tied to the PIN it was proved with. When the PIN
+        // changes - the owner picks a new one, an admin resets it, or an admin
+        // makes the card brand new for someone else - every other phone that
+        // was unlocked with the old PIN is locked out at once, instead of
+        // keeping up to UNLOCK_SECONDS of access to the next owner's card.
+        if ($timestamp < now()->timestamp - self::UNLOCK_SECONDS
+            || ! hash_equals($this->pinFingerprint($card), $fingerprint)) {
             $request->session()->forget($key);
 
             return false;
         }
 
         return $timestamp > 0;
+    }
+
+    /**
+     * What an unlock stores: when, and a fingerprint of the PIN it was proved
+     * with. Public so tests can start a session already unlocked.
+     *
+     * @return array<string, string>
+     */
+    public function sessionEntry(Card $card): array
+    {
+        return [$this->sessionKey($card) => $this->sessionValue($card)];
+    }
+
+    private function sessionValue(Card $card): string
+    {
+        return now()->timestamp.'|'.$this->pinFingerprint($card);
+    }
+
+    /** Short keyed digest of the PIN hash: changes whenever the PIN does. */
+    private function pinFingerprint(Card $card): string
+    {
+        return substr(hash_hmac('sha256', (string) $card->activation_pin_hash, (string) config('app.key')), 0, 16);
     }
 
     private function sessionKey(Card $card): string

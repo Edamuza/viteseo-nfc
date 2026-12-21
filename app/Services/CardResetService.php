@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Enums\NfcMode;
 use App\Models\Card;
+use App\Models\CardEvent;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * Clearing a card's configuration.
@@ -62,6 +64,67 @@ class CardResetService
             'qr_destination'   => null,
             'qr_configured_at' => null,
         ]);
+    }
+
+    /**
+     * Returns a card to the state it left the factory in, for re-issuing.
+     *
+     * A printed card keeps its card number, public ID and both permanent URLs,
+     * so the sticker still works, but loses everything else:
+     * - everything resetEverything() clears,
+     * - the owner's personal PIN (back to the universal PIN),
+     * - its name, last owner sign-in and visit history.
+     * The PIN change also locks out any phone still unlocked with the old PIN
+     * (CardOwnerGate ties an unlock to the PIN it was proved with).
+     *
+     * A card an owner added themselves (source "own") is deleted instead: no
+     * one else will ever hold it, so an empty one is only clutter.
+     *
+     * @return bool true when the card was deleted rather than reset
+     */
+    public function makeBrandNew(Card $card): bool
+    {
+        if ($card->isOwnerAdded()) {
+            $this->deleteCard($card);
+
+            return true;
+        }
+
+        $this->reset($card, [
+            'qr_destination'           => null,
+            'qr_configured_at'         => null,
+            'activation_pin_hash'      => Hash::make(CardGenerationService::UNIVERSAL_PIN),
+            'activation_pin_encrypted' => CardGenerationService::UNIVERSAL_PIN,
+            'pin_personalized_at'      => null,
+            'last_owner_activity_at'   => null,
+            'card_name'                => null,
+        ], forgetHistory: true);
+
+        return false;
+    }
+
+    /** Deletes a card and every image it or its profile history points at. */
+    private function deleteCard(Card $card): void
+    {
+        $paths = DB::transaction(function () use ($card): array {
+            $locked = Card::query()->lockForUpdate()->findOrFail($card->id);
+            $paths = [
+                $locked->nfc_logo_path, $locked->contactProfile?->photo_path,
+                $locked->profile?->avatar_path, $locked->profile?->cover_path,
+            ];
+            foreach ($locked->profileEdits()->select('snapshot')->cursor() as $edit) {
+                $paths[] = data_get($edit->snapshot, 'profile.avatar_path');
+                $paths[] = data_get($edit->snapshot, 'profile.cover_path');
+            }
+            // Foreign keys cascade to links, profiles, edits and events.
+            $locked->delete();
+
+            return array_unique(array_filter($paths, 'is_string'));
+        });
+
+        foreach ($paths as $path) {
+            $this->photos->forget($path, $card);
+        }
     }
 
     /**
@@ -160,16 +223,20 @@ class CardResetService
      * lives in a card column this method is about to null, so reading it
      * afterwards would always find the null it just wrote.
      *
-     * @param  array<string, mixed>  $extraColumns  Additional card columns to null out
+     * @param  array<string, mixed>  $extraColumns  Additional card columns to set
+     * @param  bool  $forgetHistory  Also delete the card's visit history
      */
-    private function reset(Card $card, array $extraColumns = []): void
+    private function reset(Card $card, array $extraColumns = [], bool $forgetHistory = false): void
     {
         $photoPath  = null;
         $logoPath   = null;
         $profilePaths = [];
 
-        DB::transaction(function () use ($card, $extraColumns, &$photoPath, &$logoPath, &$profilePaths) {
+        DB::transaction(function () use ($card, $extraColumns, $forgetHistory, &$photoPath, &$logoPath, &$profilePaths) {
             $lockedCard = Card::query()->whereKey($card->id)->lockForUpdate()->firstOrFail();
+            if ($forgetHistory) {
+                CardEvent::query()->where('card_id', $lockedCard->id)->delete();
+            }
             $photoPath = $lockedCard->contactProfile?->photo_path;
             $logoPath = $lockedCard->nfc_logo_path;
             $lockedCard->nfcLinks()->delete();

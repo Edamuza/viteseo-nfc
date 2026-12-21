@@ -376,6 +376,24 @@ class CardController extends Controller
         return back()->with('status', 'Card reset. Both sides are blank. Card number, public ID, both permanent URLs and the activation PIN are unchanged.');
     }
 
+    /**
+     * POST /admin/cards/{card}/make-brand-new
+     * Factory reset for re-issuing: see CardResetService::makeBrandNew(). A
+     * card its owner added is deleted instead, so this returns to the list.
+     */
+    public function makeBrandNew(Card $card): RedirectResponse
+    {
+        $number = $card->card_number;
+
+        if ($this->reset->makeBrandNew($card)) {
+            return redirect()->route('admin.dashboard')->with('status', $number.' was an owner-added card, so it has been deleted.');
+        }
+
+        return redirect()->route('admin.cards.show', $card->public_id)->with('status',
+            $number.' is brand new: everything is cleared, its visit history is gone and the PIN is back to '
+            .CardGenerationService::UNIVERSAL_PIN.'. The printed card and its URLs still work.');
+    }
+
     // --- Activation PIN ------------------------------------------------------
 
     /**

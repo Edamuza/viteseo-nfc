@@ -83,7 +83,7 @@ class ContactCardTest extends TestCase
 
     private function unlock(Card $card): static
     {
-        return $this->withSession(['nfc-owner:'.$card->public_id => now()->timestamp]);
+        return $this->withSession(app(\App\Services\CardOwnerGate::class)->sessionEntry($card));
     }
 
     // ── The tap ─────────────────────────────────────────────────────────────
@@ -257,7 +257,7 @@ class ContactCardTest extends TestCase
 
     private function saveSetup(Card $card, array $fields): \Illuminate\Testing\TestResponse
     {
-        return $this->unlock($card)->post('/n/'.$card->public_id.'/setup/contact', $fields + [
+        return $this->unlock($card->fresh())->post('/n/'.$card->public_id.'/setup/contact', $fields + [
             'new_pin' => '222222', 'new_pin_confirmation' => '222222',
         ]);
     }
