@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CardProfileController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\NfcToolsController;
+use App\Http\Controllers\Admin\UsersController;
 use App\Http\Controllers\Admin\SitePageController;
 use App\Http\Controllers\Admin\StickerTemplateController;
 use App\Http\Controllers\Public\AddCardController;
@@ -118,6 +119,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/cards/generate', [DashboardController::class, 'generate'])->name('cards.generate');
 
+        Route::get('/users', [UsersController::class, 'index'])->name('users');
         Route::get('/nfc-tools', [NfcToolsController::class, 'index'])->name('nfc-tools');
         Route::get('/site-pages', [SitePageController::class, 'index'])->name('site-pages.index');
         Route::patch('/site-pages/{sitePage:key}', [SitePageController::class, 'update'])->name('site-pages.update');

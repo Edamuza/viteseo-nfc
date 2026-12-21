@@ -34,6 +34,7 @@ class Card extends Model
             'qr_configured_at'  => 'datetime',
             'nfc_configured_at' => 'datetime',
             'pin_personalized_at' => 'datetime',
+            'last_owner_activity_at' => 'datetime',
             'nfc_mode'          => NfcMode::class,
         ];
     }

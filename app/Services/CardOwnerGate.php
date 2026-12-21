@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Models\Card;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * One PIN unlock, one session, three doors.
@@ -22,6 +25,16 @@ class CardOwnerGate
     public function unlock(Request $request, Card $card): void
     {
         $request->session()->put($this->sessionKey($card), now()->timestamp);
+
+        // For the admin Users page: when did this owner last sign in? A raw
+        // update, not a model save, so the card's updated_at stays a record
+        // of changes to the card and an unlock is never one. Like insights,
+        // a failed stamp must not cost the owner their unlock.
+        try {
+            DB::table('cards')->where('id', $card->id)->update(['last_owner_activity_at' => now()]);
+        } catch (Throwable $e) {
+            Log::warning('Owner activity not recorded', ['card' => $card->public_id, 'error' => $e->getMessage()]);
+        }
     }
 
     public function isUnlocked(Request $request, Card $card): bool
